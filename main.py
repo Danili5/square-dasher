@@ -2,35 +2,42 @@ import pygame
 import math
 
 pygame.init()
-pygame.display.set_caption("Knight's Challenge")
-pygame.display.set_icon(pygame.image.load('knight.png'))
+pygame.display.set_caption("Sqaure's Challenge")
+pygame.display.set_icon(pygame.image.load('player.png'))
 
-screen = pygame.display.set_mode((500, 500))
+screen = pygame.display.set_mode((750, 750))
 clock = pygame.time.Clock()
-degrees = 0
+width, height = screen.get_size()
 arrow_state = 'ready'
+degrees = 0
+boost = 0
+size = 100
 dt = 0
 
-player_image = pygame.image.load('knight.png')
-player_coordinates = [200, 10]
-
-opponent_image = pygame.image.load('opponent.png')
-opponent_coordinates = [250, 150]
-
-arrow_coordinates = [player_coordinates[0], player_coordinates[1]]
+player_image = pygame.image.load('player.png')
+player_coordinates = [(width / 2) - 50, 0]
 
 def player():
     screen.blit(player_image, (player_coordinates[0], player_coordinates[1]))
 
+opponent_image = pygame.image.load('opponent.png')
+opponent_coordinates = [(width / 2) - 50, (height / 2) - 50]
+
 def opponent():
     screen.blit(opponent_image, (opponent_coordinates[0], opponent_coordinates[1]))
 
-def arrow():
-    screen.blit(pygame.image.load('arrow.png'), (player_coordinates[0] + 20, arrow_coordinates[1] + 20))
+# arrow_coordinates = [0, 0]
+
+# def arrow():
+#     screen.blit(pygame.image.load('arrow.png'), (player_coordinates[0] + 50, arrow_coordinates[1]))
+
+#     arrow_coordinates[1] += 10
+    
+#     if arrow_coordinates[1] >= height:
+#         arrow_state = 'ready'
 
 while True:
-    screen.fill("green")
-    screen.blit(pygame.image.load('background.jpg'), (0, 0))
+    screen.fill("white")
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -39,40 +46,41 @@ while True:
 
     keys = pygame.key.get_pressed()
     if keys[pygame.K_w]:
-        if player_coordinates[1] > 10:
-            player_coordinates[1] -= 300 * dt
+        if player_coordinates[1] > 0:
+            player_coordinates[1] -= (300 + boost) * dt 
     if keys[pygame.K_s]:
-        if player_coordinates[1] < 390:
-            player_coordinates[1] += 300 * dt
+        if player_coordinates[1] + size < height:
+            player_coordinates[1] += (300 + boost) * dt + boost
     if keys[pygame.K_a]:
-        if player_coordinates[0] > 10:
-            player_coordinates[0] -= 300 * dt
+        if player_coordinates[0] > 0:
+            player_coordinates[0] -= (300 + boost) * dt + boost
     if keys[pygame.K_d]:
-        if player_coordinates[0] < 390:
-            player_coordinates[0] += 300 * dt
+        if player_coordinates[0] + size < width: 
+            player_coordinates[0] += (300 + boost) * dt + boost
     if keys[pygame.K_SPACE]:
-        arrow_state = 'fire'
-        arrow_coordinates[0], arrow_coordinates[1] = player_coordinates[0], player_coordinates[1]
+        boost = 100
+    else:
+        boost = 0
+    #     arrow_state = 'fire'
+    #     arrow_coordinates[0], arrow_coordinates[1] = player_coordinates[0], player_coordinates[1]
 
-    if arrow_state == 'fire':
-        arrow()
+    # if arrow_state == 'fire':
+    #     arrow()
+    # else:
+    #     arrow_coordinates[0], arrow_coordinates[1] = player_coordinates[0], player_coordinates[1] + size
 
-        arrow_coordinates[1] += 10
+    # if abs(opponent_coordinates[0] - arrow_coordinates[0]) < 50 and abs(opponent_coordinates[1] - arrow_coordinates[1]) < 40 and arrow_state == 'fire':
+    #     opponent_coordinates = [250, 150]
 
-        if arrow_coordinates[1] >= 500:
-            arrow_state = 'ready'
-    if arrow_state == 'ready':
-        arrow_coordinates[0], arrow_coordinates[1] = player_coordinates[0], player_coordinates[1]
-
-    if abs(opponent_coordinates[0] - arrow_coordinates[0]) < 40 and abs(opponent_coordinates[1] - arrow_coordinates[1]) < 40 and arrow_state == 'fire':
-        opponent_coordinates = [250, 150]
-
-    if abs(player_coordinates[0] - opponent_coordinates[0]) < 40 and abs(player_coordinates[1] - opponent_coordinates[1]) < 40:
+    if abs(player_coordinates[0] - opponent_coordinates[0]) < size and abs(player_coordinates[1] - opponent_coordinates[1]) < size:
         player_coordinates = [200, 10]
     
-    opponent_coordinates[0] += math.cos(math.radians(degrees)) * 2
-    opponent_coordinates[1] += math.sin(math.radians(degrees)) * 2
+    opponent_coordinates[0] += math.cos(math.radians(degrees)) * 5
+    opponent_coordinates[1] += math.sin(math.radians(degrees)) * 5
     degrees += 1
+
+    if degrees >= 365:
+        degrees = 0
                 
     player() 
     opponent()
