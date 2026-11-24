@@ -63,6 +63,12 @@ while True:
             arrow_state = 'ready'
     if arrow_state == 'ready':
         arrow_coordinates[0], arrow_coordinates[1] = player_coordinates[0], player_coordinates[1]
+
+    if abs(opponent_coordinates[0] - arrow_coordinates[0]) < 40 and abs(opponent_coordinates[1] - arrow_coordinates[1]) < 40 and arrow_state == 'fire':
+        opponent_coordinates = [250, 150]
+
+    if abs(player_coordinates[0] - opponent_coordinates[0]) < 40 and abs(player_coordinates[1] - opponent_coordinates[1]) < 40:
+        player_coordinates = [200, 10]
     
     opponent_coordinates[0] += math.cos(math.radians(degrees)) * 2
     opponent_coordinates[1] += math.sin(math.radians(degrees)) * 2
