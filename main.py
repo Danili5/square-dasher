@@ -58,7 +58,7 @@ while True:
         if player_coordinates[0] + size < width: 
             player_coordinates[0] += (300 + boost) * dt + boost
     if keys[pygame.K_SPACE]:
-        boost = 100
+        boost = 20
     else:
         boost = 0
     #     arrow_state = 'fire'
