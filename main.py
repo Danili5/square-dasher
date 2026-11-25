@@ -1,4 +1,5 @@
 import pygame
+from tkinter import messagebox
 import math
 
 pygame.init()
@@ -76,7 +77,12 @@ while True:
     #     opponent_coordinates = [250, 150]
 
     if abs(player_coordinates[0] - opponent_coordinates[0]) < size and abs(player_coordinates[1] - opponent_coordinates[1]) < size:
-        player_coordinates = [200, 10]
+        messagebox.showinfo("Game Over!", "You have got hit!")
+        player_coordinates = [(width / 2) - 50, 0]
+
+    if abs(player_coordinates[0] - goal_coordinates[0]) < size and abs(player_coordinates[1] - goal_coordinates[1]) < size:
+        messagebox.showinfo("Victory!", "You have made it to the finish line!")
+        player_coordinates = [(width / 2) - 50, 0]
     
     opponent_coordinates[0] += math.cos(math.radians(degrees)) * 5
     opponent_coordinates[1] += math.sin(math.radians(degrees)) * 5
