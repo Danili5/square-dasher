@@ -16,6 +16,10 @@ boost = 0
 size = 100
 dt = 0
 
+class Main:
+    def __init__(self, window):
+        self.window = window
+
 class Entity:
     def __init__(self, image, position):
         self.image = image
