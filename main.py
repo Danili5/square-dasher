@@ -27,6 +27,9 @@ class Entity:
 
 player = Entity('player.png', [(width / 2) - 50, 0])
 entites.append(player)
+entites.append(Entity('opponent.png', [(width / 2) - 200, (height / 2) - 200]))
+entites.append(Entity('opponent.png', [(width / 2), (height / 2) - 40]))
+entites.append(Entity('opponent.png', [(width / 2) + 200, (height / 2) + 200]))
 
 # player_image = 
 # player = [(width / 2) - 50, 0]
@@ -34,11 +37,11 @@ entites.append(player)
 # def player():
 #     screen.blit(player_image, (player[0], player[1]))
 
-opponent_image = pygame.image.load('opponent.png')
-opponent_coordinates = [(width / 2) - 50, (height / 2) - 50]
+# opponent_image = pygame.image.load('opponent.png')
+# opponent_coordinates = [(width / 2) - 50, (height / 2) - 50]
 
-def opponent():
-    screen.blit(opponent_image, (opponent_coordinates[0], opponent_coordinates[1]))
+# def opponent():
+#     screen.blit(opponent_image, (entity.x_position, entity.y_position))
 
 goal = pygame.image.load('goal.png')
 goal_coordinates = [(width / 2) - 50, (height / 2) + 250]
@@ -64,7 +67,7 @@ while True:
     keys = pygame.key.get_pressed()
     if keys[pygame.K_w]:
         if player.y_position > 0:
-            player.y_position -= (300 + boost) * dt 
+            player.y_position -= (300 + boost) * dt + boost
     if keys[pygame.K_s]:
         if player.y_position + size < height:
             player.y_position += (300 + boost) * dt + boost
@@ -79,29 +82,28 @@ while True:
     else:
         boost = 0
 
-    if abs(player.x_position - opponent_coordinates[0]) < size and abs(player.y_position - opponent_coordinates[1]) < size:
-        messagebox.showinfo("Game Over!", "You have got hit!")
-        player.x_position = (width / 2) - 50
-        player.y_position = 0
-
-    if abs(player.x_position - goal_coordinates[0]) < size and abs(player.y_position - goal_coordinates[1]) < size:
-        messagebox.showinfo("Victory!", "You have made it to the finish line!")
-        player.x_position = (width / 2) - 50
-        player.y_position = 0
-    
-    opponent_coordinates[0] += math.cos(math.radians(degrees)) * 5
-    opponent_coordinates[1] += math.sin(math.radians(degrees)) * 5
     degrees += 1
-
     if degrees >= 365:
         degrees = 0
                 
     for entity in entites:
         entity.draw()
 
-    opponent()
+        if entity.image == "opponent.png":
+            if abs(player.x_position - entity.x_position) < size and abs(player.y_position - entity.y_position) < size:
+                messagebox.showinfo("Game Over!", "You have got hit!")
+                player.x_position = (width / 2) - 50
+                player.y_position = 0
+        
+            entity.x_position += math.cos(math.radians(degrees)) * 5
+            entity.y_position += math.sin(math.radians(degrees)) * 5
 
     screen.blit(goal, (goal_coordinates[0], goal_coordinates[1]))
+
+    if abs(player.x_position - goal_coordinates[0]) < size and abs(player.y_position - goal_coordinates[1]) < size:
+            messagebox.showinfo("Victory!", "You have made it to the finish line!")
+            player.x_position = (width / 2) - 50
+            player.y_position = 0
 
     pygame.display.flip()
     dt = clock.tick(60) / 1000
