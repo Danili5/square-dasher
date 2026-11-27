@@ -3,14 +3,15 @@ from tkinter import messagebox
 import math
 
 pygame.init()
-pygame.display.set_caption("Sqaure's Challenge")
+pygame.display.set_caption("Square's Challenge")
 pygame.display.set_icon(pygame.image.load('player.png'))
 
 screen = pygame.display.set_mode((750, 750))
 clock = pygame.time.Clock()
 width, height = screen.get_size()
 arrow_state = 'ready'
-entites = []
+hearts = 3
+entities = []
 degrees = 0
 boost = 0
 size = 100
@@ -30,35 +31,13 @@ class Entity:
         screen.blit(pygame.image.load(self.image), (self.x_position, self.y_position))
 
 player = Entity('player.png', [(width / 2) - 50, 0])
-entites.append(player)
-entites.append(Entity('opponent.png', [(width / 2) - 200, (height / 2) - 200]))
-entites.append(Entity('opponent.png', [(width / 2), (height / 2) - 40]))
-entites.append(Entity('opponent.png', [(width / 2) + 200, (height / 2) + 200]))
-
-# player_image = 
-# player = [(width / 2) - 50, 0]
-
-# def player():
-#     screen.blit(player_image, (player[0], player[1]))
-
-# opponent_image = pygame.image.load('opponent.png')
-# opponent_coordinates = [(width / 2) - 50, (height / 2) - 50]
-
-# def opponent():
-#     screen.blit(opponent_image, (entity.x_position, entity.y_position))
+entities.append(player)
+entities.append(Entity('opponent.png', [(width / 2) - 200, (height / 2) - 200]))
+entities.append(Entity('opponent.png', [(width / 2), (height / 2) - 40]))
+entities.append(Entity('opponent.png', [(width / 2) + 200, (height / 2) + 200]))
 
 goal = pygame.image.load('goal.png')
 goal_coordinates = [(width / 2) - 50, (height / 2) + 250]
-
-# arrow_coordinates = [0, 0]
-
-# def arrow():
-#     screen.blit(pygame.image.load('arrow.png'), (player[0] + 50, arrow_coordinates[1]))
-
-#     arrow_coordinates[1] += 10
-    
-#     if arrow_coordinates[1] >= height:
-#         arrow_state = 'ready'
 
 while True:
     screen.fill("white")
@@ -67,6 +46,13 @@ while True:
         if event.type == pygame.QUIT:
             pygame.quit()
             raise SystemExit
+
+    if hearts != 0:
+        for i in range(hearts):
+            screen.blit(pygame.image.load('heart.png'), (i * 25, 0))
+    else:
+        messagebox.showinfo("Game Over!", "Out of Tries!")
+        break
 
     keys = pygame.key.get_pressed()
     if keys[pygame.K_w]:
@@ -90,12 +76,13 @@ while True:
     if degrees >= 365:
         degrees = 0
                 
-    for entity in entites:
+    for entity in entities:
         entity.draw()
 
         if entity.image == "opponent.png":
             if abs(player.x_position - entity.x_position) < size and abs(player.y_position - entity.y_position) < size:
-                messagebox.showinfo("Game Over!", "You have got hit!")
+                messagebox.showinfo("Hit!", "You have got hit!")
+                hearts -= 1
                 player.x_position = (width / 2) - 50
                 player.y_position = 0
         
