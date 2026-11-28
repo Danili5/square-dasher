@@ -89,7 +89,7 @@ while True:
                     player.x_position = (width / 2) - 50
                     player.y_position = 0
                 else:
-                    messagebox.showinfo("Victory!", "You have made it to the goal point!")
+                    messagebox.showinfo("Victory!", "You have made it to the goal point Congrats!")
                     player.x_position = (width / 2) - 50
                     player.y_position = 0
 
