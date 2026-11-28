@@ -2,6 +2,13 @@ import pygame
 from tkinter import messagebox
 import math
 
+images = {
+    "player": "player.png",
+    "big_obstacle": "big_obstacle.png",
+    "goal": "goal.png",
+    "heart": "heart.png"
+}
+
 pygame.init()
 pygame.display.set_caption("Square's Challenge")
 pygame.display.set_icon(pygame.image.load('player.png'))
@@ -11,33 +18,29 @@ clock = pygame.time.Clock()
 width, height = screen.get_size()
 arrow_state = 'ready'
 hearts = 3
-entities = []
+sprite_list = []
 degrees = 0
 boost = 0
 size = 100
 dt = 0
 
-class Main:
-    def __init__(self, window):
-        self.window = window
-
-class Entity:
-    def __init__(self, image, position):
+class Sprites:
+    def __init__(self, image, x_position, y_position):
         self.image = image
-        self.x_position = position[0]
-        self.y_position = position[1]
+        self.x_position = x_position
+        self.y_position = y_position
 
     def draw(self):
         screen.blit(pygame.image.load(self.image), (self.x_position, self.y_position))
 
-player = Entity('player.png', [(width / 2) - 50, 0])
-entities.append(player)
-entities.append(Entity('opponent.png', [(width / 2) - 200, (height / 2) - 200]))
-entities.append(Entity('opponent.png', [(width / 2), (height / 2) - 40]))
-entities.append(Entity('opponent.png', [(width / 2) + 200, (height / 2) + 200]))
+player = Sprites(images["player"], **{"x_position": (width / 2) - 50, "y_position": 0})
+goal = Sprites(images["goal"], **{"x_position": (width / 2) - 50, "y_position": (height / 2) + 250})
 
-goal = pygame.image.load('goal.png')
-goal_coordinates = [(width / 2) - 50, (height / 2) + 250]
+sprite_list.append(player)
+sprite_list.append(goal)
+sprite_list.append(Sprites(images["big_obstacle"], **{"x_position": (width / 2) - 200, "y_position": (height / 2) - 200}))
+sprite_list.append(Sprites(images["big_obstacle"],  **{"x_position": (width / 2), "y_position": (height / 2) - 40})) 
+sprite_list.append(Sprites(images["big_obstacle"],  **{"x_position": (width / 2) + 200, "y_position": (height / 2) + 200})) 
 
 while True:
     screen.fill("white")
@@ -76,25 +79,23 @@ while True:
     if degrees >= 365:
         degrees = 0
                 
-    for entity in entities:
-        entity.draw()
+    for sprite in sprite_list:
+        sprite.draw()
 
-        if entity.image == "opponent.png":
-            if abs(player.x_position - entity.x_position) < size and abs(player.y_position - entity.y_position) < size:
-                messagebox.showinfo("Hit!", "You have got hit!")
-                hearts -= 1
-                player.x_position = (width / 2) - 50
-                player.y_position = 0
-        
-            entity.x_position += math.cos(math.radians(degrees)) * 5
-            entity.y_position += math.sin(math.radians(degrees)) * 5
+        if sprite.image == "big_obstacle.png" or sprite.image == "goal.png":
+            if abs(player.x_position - sprite.x_position) < size and abs(player.y_position - sprite.y_position) < size:
+                if sprite.image == "big_obstacle.png":
+                    hearts -= 1
+                    player.x_position = (width / 2) - 50
+                    player.y_position = 0
+                else:
+                    messagebox.showinfo("Victory!", "You have made it to the goal point!")
+                    player.x_position = (width / 2) - 50
+                    player.y_position = 0
 
-    screen.blit(goal, (goal_coordinates[0], goal_coordinates[1]))
-
-    if abs(player.x_position - goal_coordinates[0]) < size and abs(player.y_position - goal_coordinates[1]) < size:
-            messagebox.showinfo("Victory!", "You have made it to the finish line!")
-            player.x_position = (width / 2) - 50
-            player.y_position = 0
+            if sprite.image == "big_obstacle.png":
+                sprite.x_position += math.cos(math.radians(degrees)) * 5
+                sprite.y_position += math.sin(math.radians(degrees)) * 5
 
     pygame.display.flip()
     dt = clock.tick(60) / 1000
