@@ -33,6 +33,8 @@ status = {
     "boost": 0,
     "boost_potential": 3,
     "stars": 0,
+    "arrows": 10,
+    "fire": 0,
     "game": 0
 }
 
@@ -41,7 +43,9 @@ objects = {
     "goal": Object("goal", environment["WIDTH"] / 2 - 50, environment["HEIGHT"] / 2 + 250),
     "heart": Object("heart", 0, 0),
     "energy": Object("energy", 0, 50),
-    "star": Object("star", 0, 100),
+    "arrow": Object("arrow", 0, 100),
+    "arrow_to_fire": Object("arrow", -100, -100),
+    "star": Object("star", 0, 150),
 }
 
 for i in range(3):
@@ -55,6 +59,8 @@ def text(status, object):
 
     if object.name == "heart" or object.name == "energy":
         extra = " / 3"
+    elif object.name == "arrow":
+        extra = " / 10"
     
     environment["screen"].blit(environment["font"].render(str(status) + extra, True, "red"), (object.x_position + 50, object.y_position + 10))
 
@@ -103,6 +109,18 @@ def motion(object):
     object.x_position += math.cos(math.radians(environment["degrees"])) * 5
     object.y_position += math.sin(math.radians(environment["degrees"])) * 5
 
+    if status["fire"] == 1:
+        objects["arrow_to_fire"].y_position += 10 
+
+    if objects["arrow_to_fire"].y_position > environment["HEIGHT"]:
+        reset()
+
+def reset():
+    objects["arrow_to_fire"].x_position = -100
+    objects["arrow_to_fire"].y_position = -100
+                
+    status["fire"] = 0
+
 def controls():    
     keys = pygame.key.get_pressed()
     if keys[pygame.K_SPACE]:
@@ -133,6 +151,13 @@ def controls():
 
             if status["boost"] > 0:
                 status["boost_potential"] -= environment["dt"]
+    if keys[pygame.K_r]:
+        if status["fire"] == 0 and status["arrows"] > 0:
+            objects["arrow_to_fire"].x_position = objects["player"].x_position + 25
+            objects["arrow_to_fire"].y_position = objects["player"].y_position + 100
+            status["arrows"] -= 1
+            
+            status["fire"] = 1
 
     status["boost"] = 0
     text(status["boost_potential"], objects["energy"])
@@ -149,6 +174,8 @@ while True:
 
         if objects[object].name == "obstacle" or objects[object].name == "goal":
             collision(objects[object])
+            text(status["arrows"], objects["arrow"])
+
             
             if objects[object].name == "obstacle":
                 motion(objects[object])
