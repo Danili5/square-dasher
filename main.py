@@ -2,70 +2,60 @@ import pygame
 from tkinter import messagebox
 import math
 
+# refactor from here
 screen = pygame.display.set_mode((750, 750))
 clock = pygame.time.Clock()
-width, height = screen.get_size()
+WIDTH, HEIGHT = screen.get_size()
+
+size = 100
 hearts = 3
-object_list = []
 degrees = 0
 boost = 0
-size = 100
+
 dt = 0
-
-OBJECTS_IMAGE = {
-    "player": pygame.image.load("player.png"),
-    "big_obstacle": pygame.image.load("obstacle.png"),
-    "goal": pygame.image.load("goal.png"),
-    "heart": pygame.image.load("heart.png"),
-}
-
-pygame.init()
-pygame.display.set_caption("Square's Challenge")
-pygame.display.set_icon(OBJECTS_IMAGE["player"])
+# refactor to here
 
 class Object:
-    def __init__(self, name, image, x_position, y_position):
+    def __init__(self, name, x_position, y_position):
         self.name = name
-        self.image = image
         self.x_position = x_position
         self.y_position = y_position
+        self.image = pygame.image.load(name + ".png")
 
     def draw(self):
         screen.blit(self.image, (self.x_position, self.y_position))
 
-player = Object("player", OBJECTS_IMAGE["player"], **{"x_position": (width / 2) - 50, "y_position": 0})
-goal = Object("goal", OBJECTS_IMAGE["goal"], **{"x_position": (width / 2) - 50, "y_position": (height / 2) + 250})
+objects = {
+    "player": Object("player", WIDTH / 2 - 50, 0),
+    "goal": Object("goal", WIDTH / 2 - 50, HEIGHT / 2 + 250),
+}
 
-object_list.append(player)
-object_list.append(goal)
-object_list.append(Object("obstacle", OBJECTS_IMAGE["big_obstacle"], **{"x_position": (width / 2) - 200, "y_position": (height / 2) - 200}))
-object_list.append(Object("obstacle", OBJECTS_IMAGE["big_obstacle"],  **{"x_position": (width / 2), "y_position": (height / 2) - 40})) 
-object_list.append(Object("obstacle", OBJECTS_IMAGE["big_obstacle"],  **{"x_position": (width / 2) + 200, "y_position": (height / 2) + 200})) 
+for i in range(3):
+    objects["heart_" + str(i + 1)] = Object("heart", i * 25, 0)
+    objects["obstacle_" + str(i + 1)] = Object("obstacle", WIDTH / 2 + i * 200, HEIGHT / 4 + i * 200)
 
-def collision(sprite):
+def collision(object):
     global hearts
 
-    if sprite.name == "obstacle" or sprite.name == "goal":
-                if abs(player.x_position - sprite.x_position) < size and abs(player.y_position - sprite.y_position) < size:
-                    if sprite.name == "obstacle":
+    if object.name == "obstacle" or object.name == "goal":
+                if abs(objects["player"].x_position - object.x_position) < size and abs(objects["player"].y_position - object.y_position) < size:
+                    if object.name == "obstacle":
                         hearts -= 1
-                        player.x_position = (width / 2) - 50
-                        player.y_position = 0
+                        objects["heart_" + str(hearts + 1)].x_position = -100
 
-                        return False
+                        objects["player"].x_position = (WIDTH / 2) - 50
+                        objects["player"].y_position = 0
+                
+                        if hearts == 0:
+                            objects["heart_0"].x_position = -100
+                            messagebox.showinfo("Game Over!", "Out of Tries!")
+                            raise SystemExit
                     else:
                         messagebox.showinfo("Victory!", "You have made it to the goal point Congrats!")
-                        player.x_position = (width / 2) - 50
-                        player.y_position = 0
+                        objects["player"].x_position = (WIDTH / 2) - 50
+                        objects["player"].y_position = 0
 
                         return True
-
-    if hearts > 0:
-        for i in range(hearts):
-                screen.blit(pygame.image.load('heart.png'), (i * 25, 0))
-        return False
-    else:
-        return True
 
 def setup():
     screen.fill("white")
@@ -75,7 +65,7 @@ def setup():
                 pygame.quit()
                 raise SystemExit
 
-def motion(sprite):
+def motion(object):
     global degrees 
 
     degrees += 1
@@ -83,8 +73,8 @@ def motion(sprite):
     if degrees >= 365:
         degrees = 0
 
-    sprite.x_position += math.cos(math.radians(degrees)) * 5
-    sprite.y_position += math.sin(math.radians(degrees)) * 5
+    object.x_position += math.cos(math.radians(degrees)) * 5
+    object.y_position += math.sin(math.radians(degrees)) * 5
 
 def controls():
     global boost
@@ -93,37 +83,36 @@ def controls():
     if keys[pygame.K_SPACE]:
             boost = 20
     if keys[pygame.K_w]:
-        if player.y_position > 0:
-            player.y_position -= (300 + boost) * dt + boost
+        if objects["player"].y_position > 0:
+            objects["player"].y_position -= (300 + boost) * dt + boost
     if keys[pygame.K_s]:
-        if player.y_position + size < height:
-            player.y_position += (300 + boost) * dt + boost
+        if objects["player"].y_position + size < HEIGHT:
+            objects["player"].y_position += (300 + boost) * dt + boost
     if keys[pygame.K_a]:
-        if player.x_position > 0:
-            player.x_position -= (300 + boost) * dt + boost
+        if objects["player"].x_position > 0:
+            objects["player"].x_position -= (300 + boost) * dt + boost
     if keys[pygame.K_d]:
-        if player.x_position + size < width: 
-            player.x_position += (300 + boost) * dt + boost
+        if objects["player"].x_position + size < WIDTH: 
+            objects["player"].x_position += (300 + boost) * dt + boost
 
     boost = 0
-            
+
+pygame.init()
+pygame.display.set_caption("Square's Challenge")
+pygame.display.set_icon(pygame.image.load("player.png"))
+        
 while True:
     setup()
     controls()
                 
-    for sprite in object_list:
-        sprite.draw()
+    for object in objects:
+        objects[object].draw()
 
-        collision(sprite)
-
-        if hearts == 0:
-            messagebox.showinfo("Game Over!", "Out of Tries!")
-        
-            raise SystemExit
+        if objects[object].name == "obstacle" or objects[object].name == "goal":
+            collision(objects[object])
           
-
-        if sprite.name == "obstacle":
-            motion(sprite)
+        if objects[object].name == "obstacle":
+            motion(objects[object])
 
     pygame.display.flip()
     dt = clock.tick(60) / 1000
