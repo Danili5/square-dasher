@@ -7,11 +7,12 @@ pygame.display.set_caption("Square's Challenge")
 pygame.display.set_icon(pygame.image.load("player.png"))
 
 class Object:
-    def __init__(self, name, x_position, y_position):
+    def __init__(self, name, x_position, y_position, hit = 0):
         self.name = name
         self.x_position = x_position
         self.y_position = y_position
         self.image = pygame.image.load(name + ".png")
+        self.hit = hit
 
     def draw(self):
         environment["screen"].blit(self.image, (self.x_position, self.y_position))
@@ -49,7 +50,7 @@ objects = {
 }
 
 for i in range(3):
-    objects["obstacle_" + str(i + 1)] = Object("obstacle", environment["WIDTH"] / 2 + i * 200, environment["HEIGHT"] / 4 + i * 200)
+    objects["obstacle_" + str(i + 1)] = Object("obstacle", environment["WIDTH"] / 2 + i * 200, environment["HEIGHT"] / 4 + i * 200, 0)
 
 def text(status, object):
     if type(status) is float:
@@ -66,6 +67,11 @@ def text(status, object):
 
 def collision(object):
     if object.name == "obstacle" or object.name == "goal":
+        if object.name == "obstacle":
+            if status["fire"] == 1:
+                if abs(objects["arrow_to_fire"].x_position - object.x_position) < 50 and abs(objects["arrow_to_fire"].y_position - object.y_position) < 50:
+                    object.hit = 1
+
         if abs(objects["player"].x_position - object.x_position) < environment["size"] and abs(objects["player"].y_position - object.y_position) < environment["size"]:
             if object.name == "obstacle":
                 status["hearts"] -= 1
@@ -101,13 +107,16 @@ def setup(part):
         environment["dt"] = environment["clock"].tick(60) / 1000
 
 def motion(object):
-    environment["degrees"] += 1
+    if object.hit == 1:
+        object.x_position = -1000
+    else:
+        environment["degrees"] += 1
 
-    if environment["degrees"] >= 365:
-        environment["degrees"] = 0
+        if environment["degrees"] >= 365:
+            environment["degrees"] = 0
 
-    object.x_position += math.cos(math.radians(environment["degrees"])) * 5
-    object.y_position += math.sin(math.radians(environment["degrees"])) * 5
+        object.x_position += math.cos(math.radians(environment["degrees"])) * 5
+        object.y_position += math.sin(math.radians(environment["degrees"])) * 5
 
     if status["fire"] == 1:
         objects["arrow_to_fire"].y_position += 10 
