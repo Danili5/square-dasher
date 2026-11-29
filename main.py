@@ -1,6 +1,6 @@
 import pygame
-from tkinter import messagebox
 import math
+from tkinter import messagebox
 
 class Object:
     def __init__(self, name, x_position, y_position):
