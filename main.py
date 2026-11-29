@@ -32,7 +32,8 @@ status = {
     "hearts": 3,
     "boost": 0,
     "boost_potential": 3,
-    "stars": 0
+    "stars": 0,
+    "game": 0
 }
 
 objects = {
@@ -47,7 +48,15 @@ for i in range(3):
     objects["obstacle_" + str(i + 1)] = Object("obstacle", environment["WIDTH"] / 2 + i * 200, environment["HEIGHT"] / 4 + i * 200)
 
 def text(status, object):
-    environment["screen"].blit(environment["font"].render(str(status), True, "red"), (object.x_position + 50, object.y_position + 10))
+    if type(status) is float:
+        status = round(status, 2)
+
+    extra = ""
+
+    if object.name == "heart" or object.name == "energy":
+        extra = " / 3"
+    
+    environment["screen"].blit(environment["font"].render(str(status) + extra, True, "red"), (object.x_position + 50, object.y_position + 10))
 
 def collision(object):
     if object.name == "obstacle" or object.name == "goal":
@@ -59,9 +68,7 @@ def collision(object):
                 objects["player"].y_position = 0
         
                 if status["hearts"] == 0:
-                    text(status["hearts"], objects["heart"])
-                    messagebox.showinfo("Game Over!", "Out of Tries!")
-                    raise SystemExit
+                    status["game"] = 1
             else:
                 messagebox.showinfo("Victory!", "You have made it to the goal point Congrats!")
                 objects["player"].x_position = (environment["WIDTH"] / 2) - 50
@@ -77,6 +84,12 @@ def setup(part):
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     raise SystemExit
+
+        if status["game"] == 1:
+            text(status["hearts"], objects["heart"])
+            messagebox.showinfo("Game Over!", "Out of Hearts!")
+            raise SystemExit
+                        
     else:
         pygame.display.flip()
         environment["dt"] = environment["clock"].tick(60) / 1000
@@ -122,7 +135,7 @@ def controls():
                 status["boost_potential"] -= environment["dt"]
 
     status["boost"] = 0
-    # print(status["boost_potential"])
+    text(status["boost_potential"], objects["energy"])
         
 while True:
     setup(1)
@@ -136,6 +149,7 @@ while True:
 
         if objects[object].name == "obstacle" or objects[object].name == "goal":
             collision(objects[object])
+            
             if objects[object].name == "obstacle":
                 motion(objects[object])
 
