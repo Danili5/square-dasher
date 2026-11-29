@@ -70,6 +70,7 @@ def text(status, object):
     if type(status) is float:
         status = round(status, 2)
 
+
     extra = ""
 
     if object.name == "heart" or object.name == "energy":
