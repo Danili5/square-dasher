@@ -2,16 +2,27 @@ import pygame
 import math
 from tkinter import messagebox
 
+import os
+import sys
+
+def resource_path(path):
+    try:
+        base_path = sys._MEIPASS
+    except AttributeError:
+        base_path = "."
+
+    return os.path.join(base_path, path)
+
 pygame.init()
 pygame.display.set_caption("Square's Challenge")
-pygame.display.set_icon(pygame.image.load("player.png"))
+pygame.display.set_icon(pygame.image.load(resource_path("assets/player.png")))
 
 class Object:
     def __init__(self, name, x_position, y_position, hit = 0, type = 0):
         self.name = name
         self.x_position = x_position
         self.y_position = y_position
-        self.image = pygame.image.load(name + ".png")
+        self.image = pygame.image.load(resource_path(f"assets/{name}.png"))
         self.hit = hit
         self.type = type
 
@@ -52,7 +63,7 @@ objects = {
 
 for i in range(5):
     objects["obstacle_" + str(i + 1)] = Object("obstacle", environment["WIDTH"] / 2 + i * 200, environment["HEIGHT"] / 4 + i * 200, 0, 0)
-    objects["obstacle_" + str(i + 5)] = Object("obstacle", i * 100, 130 * i, 0, 1)
+    objects["obstacle_" + str(i + 5)] = Object("obstacle", i * 100, 135 * i, 0, 1)
 
 
 def text(status, object):
