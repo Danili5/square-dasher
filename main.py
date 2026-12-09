@@ -1,9 +1,8 @@
 import pygame
 import math
-from tkinter import messagebox
-
 import os
 import sys
+from tkinter import messagebox
 
 def resource_path(path):
     try:
