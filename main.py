@@ -2,6 +2,7 @@ import pygame
 import math
 import os
 import sys
+
 from tkinter import messagebox
 
 def resource_path(path):
@@ -15,6 +16,8 @@ def resource_path(path):
 pygame.init()
 pygame.display.set_caption("Square's Challenge")
 pygame.display.set_icon(pygame.image.load(resource_path("assets/player.png")))
+
+class Entity()
 
 class Object:
     def __init__(self, name, x_position, y_position, hit = 0, type = 0):
