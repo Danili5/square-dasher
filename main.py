@@ -3,8 +3,6 @@ import pygame
 import sys
 import os
 
-
-
 def _resource_path(path):
     try:
         base_path = sys._MEIPASS
