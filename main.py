@@ -15,6 +15,14 @@ def _resource_path(path):
 # pygame.display.set_caption("Square's Challenge")
 # pygame.display.set_icon(pygame.image.load(resource_path("assets/player.png")))
 
+
+
+
+
+
+
+root = tkinter.Tk()
+
 class Game:
     def __init__(self, title, icon, LENGTH_X, LENGTH_Y):
         pygame.init()
@@ -29,13 +37,22 @@ class Game:
         while True:
             self.screen.fill("white")
 
-            pygame.event.pump()
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return True
 
             pygame.display.flip()
-            dt = self.clock.tick(60) / 1000
+            self.dt = self.clock.tick(60) / 1000
                 
 if __name__ == "__main__":         
-    Game("Square's Challenge", "assets/player.png", 100, 100).run()
+    Game("Square's Challenge", "assets/player.png", root.winfo_screenwidth(), root.winfo_screenheight() - 100).run()
+
+
+
+
+
+
+
 
 # class Entity():
 #     def __init__(self, name, x_position, y_position):
