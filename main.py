@@ -58,9 +58,10 @@ class Game:
         self.goal = Goal("yellow", self.screen_information.current_w * 0.5, self.screen_information.current_h * 0.9)
 
     def update(self):
-        keys = pygame.key.get_pressed()
-        direction = 1
+        global MOVEMENT
 
+        keys = pygame.key.get_pressed()
+        
         if keys[pygame.K_w]:
             self.player.rectangle.move_ip(0, -1 * MOVEMENT * self.dt)
         if keys[pygame.K_s]:
@@ -70,13 +71,11 @@ class Game:
         if keys[pygame.K_d]:
             self.player.rectangle.move_ip(MOVEMENT * self.dt, 0)
 
-        if self.obstacles[-1].rectangle.x + RECTANGLE_X_LENGTH >= self.screen_information.current_w:
-            direction = -1 * MOVEMENT * self.dt
-        else:
-            direction = MOVEMENT * self.dt
-
+        if self.obstacles[-1].rectangle.x + RECTANGLE_X_LENGTH > self.screen_information.current_w or self.obstacles[0].rectangle.x < 0:
+            MOVEMENT = -1 * MOVEMENT
+            
         for obstacle in self.obstacles:
-            obstacle.rectangle.move_ip(direction, 0)
+            obstacle.rectangle.move_ip(MOVEMENT * self.dt, 0)
 
     def run(self):
         # Event, frames, and window management
