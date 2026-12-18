@@ -3,9 +3,8 @@ import sys
 import os
 
 FRAMES = 60
-MOVEMENT = 1000
-RECTANGLE_X_LENGTH = 100
-RECTANGLE_Y_LENGTH = 100
+PLAYER_MOVEMENT = OBSTACLE_MOVEMENT = 1000
+RECTANGLE_X_LENGTH = RECTANGLE_Y_LENGTH = 100
 
 def _resource_path(path):
     try:
@@ -58,24 +57,24 @@ class Game:
         self.goal = Goal("yellow", self.screen_information.current_w * 0.5, self.screen_information.current_h * 0.9)
 
     def update(self):
-        global MOVEMENT
+        global OBSTACLE_MOVEMENT
 
         keys = pygame.key.get_pressed()
         
         if keys[pygame.K_w]:
-            self.player.rectangle.move_ip(0, -1 * MOVEMENT * self.dt)
+            self.player.rectangle.move_ip(0, -1 * PLAYER_MOVEMENT * self.dt)
         if keys[pygame.K_s]:
-            self.player.rectangle.move_ip(0, MOVEMENT * self.dt)
+            self.player.rectangle.move_ip(0, PLAYER_MOVEMENT * self.dt)
         if keys[pygame.K_a]:
-            self.player.rectangle.move_ip(-1 * MOVEMENT * self.dt, 0)
+            self.player.rectangle.move_ip(-1 * PLAYER_MOVEMENT * self.dt, 0)
         if keys[pygame.K_d]:
-            self.player.rectangle.move_ip(MOVEMENT * self.dt, 0)
+            self.player.rectangle.move_ip(PLAYER_MOVEMENT * self.dt, 0)
 
         if self.obstacles[-1].rectangle.x + RECTANGLE_X_LENGTH > self.screen_information.current_w or self.obstacles[0].rectangle.x < 0:
-            MOVEMENT = -1 * MOVEMENT
+            OBSTACLE_MOVEMENT = -1 * OBSTACLE_MOVEMENT
             
         for obstacle in self.obstacles:
-            obstacle.rectangle.move_ip(MOVEMENT * self.dt, 0)
+            obstacle.rectangle.move_ip(OBSTACLE_MOVEMENT * self.dt, 0)
 
     def run(self):
         # Event, frames, and window management
