@@ -18,16 +18,10 @@ class Rectangle:
     def __init__(self, color, x_position, y_position):
         # Entity defining
         self.rectangle = pygame.Rect(x_position, y_position, RECTANGLE_X_LENGTH, RECTANGLE_Y_LENGTH)
-        # self.top_right = self.rectangle.topright
-        # self.bottom_right = self.rectangle.bottomright
         self.movement = MOVEMENT
         self.color = color
 
     def draw(self, screen):
-        # coordinate defining
-        self.top_right = self.rectangle.topright
-        self.bottom_left = self.rectangle.bottomleft
-
         # Entity drawing
         pygame.draw.rect(screen, self.color, self.rectangle)
 
@@ -36,19 +30,19 @@ class Player(Rectangle):
     def motion(self, maximum_x_position, maximum_y_position, dt):
         keys = pygame.key.get_pressed()
                 
-        if keys[pygame.K_w] and self.top_right[1] > 0:
+        if keys[pygame.K_w] and self.rectangle.top > 0:
             self.rectangle.move_ip(0, -1 * self.movement * dt)
-        if keys[pygame.K_s] and self.bottom_left[1] < maximum_y_position:
+        if keys[pygame.K_s] and self.rectangle.bottom < maximum_y_position:
             self.rectangle.move_ip(0, self.movement * dt)
-        if keys[pygame.K_a] and self.bottom_left[0] > 0:
+        if keys[pygame.K_a] and self.rectangle.left > 0:
             self.rectangle.move_ip(-1 * self.movement * dt, 0)
-        if keys[pygame.K_d] and self.top_right[0] < maximum_x_position:
+        if keys[pygame.K_d] and self.rectangle.right < maximum_x_position:
             self.rectangle.move_ip(self.movement * dt, 0)
 
 
 class Obstacle(Rectangle):
     def motion(self, maximum_x_position, maximum_y_position, dt):
-        if self.rectangle.x + RECTANGLE_X_LENGTH > maximum_x_position or self.rectangle.x < 0:
+        if self.rectangle.right > maximum_x_position or self.rectangle.left < 0:
             self.movement = -1 * self.movement
             
         self.rectangle.move_ip(self.movement * dt, 0) 
@@ -95,10 +89,10 @@ class Game:
             self.screen.fill("white")
 
             self.update()
-            
+
             for entity in [self.player, self.goal, *self.obstacles]:
                 entity.draw(self.screen)
- 
+      
             pygame.display.flip()
             self.dt = self.clock.tick(FRAMES) / 1000
 
