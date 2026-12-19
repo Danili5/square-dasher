@@ -26,6 +26,7 @@ class Rectangle:
         pygame.draw.rect(screen, self.color, self.rectangle)
 
 
+
 class Player(Rectangle):
     def motion(self, maximum_x_position, maximum_y_position, dt):
         keys = pygame.key.get_pressed()
