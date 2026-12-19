@@ -18,31 +18,37 @@ class Rectangle:
     def __init__(self, color, x_position, y_position):
         # Entity defining
         self.rectangle = pygame.Rect(x_position, y_position, RECTANGLE_X_LENGTH, RECTANGLE_Y_LENGTH)
-        self.color = color
+        # self.top_right = self.rectangle.topright
+        # self.bottom_right = self.rectangle.bottomright
         self.movement = MOVEMENT
+        self.color = color
 
     def draw(self, screen):
+        # coordinate defining
+        self.top_right = self.rectangle.topright
+        self.bottom_left = self.rectangle.bottomleft
+
         # Entity drawing
         pygame.draw.rect(screen, self.color, self.rectangle)
 
 
 class Player(Rectangle):
-    def motion(self, dt):
+    def motion(self, maximum_x_position, maximum_y_position, dt):
         keys = pygame.key.get_pressed()
                 
-        if keys[pygame.K_w]:
+        if keys[pygame.K_w] and self.top_right[1] > 0:
             self.rectangle.move_ip(0, -1 * self.movement * dt)
-        if keys[pygame.K_s]:
+        if keys[pygame.K_s] and self.bottom_left[1] < maximum_y_position:
             self.rectangle.move_ip(0, self.movement * dt)
-        if keys[pygame.K_a]:
+        if keys[pygame.K_a] and self.bottom_left[0] > 0:
             self.rectangle.move_ip(-1 * self.movement * dt, 0)
-        if keys[pygame.K_d]:
+        if keys[pygame.K_d] and self.top_right[0] < maximum_x_position:
             self.rectangle.move_ip(self.movement * dt, 0)
 
 
 class Obstacle(Rectangle):
-    def motion(self, dt, screen):
-        if self.rectangle.x + RECTANGLE_X_LENGTH > screen.current_w or self.rectangle.x < 0:
+    def motion(self, maximum_x_position, maximum_y_position, dt):
+        if self.rectangle.x + RECTANGLE_X_LENGTH > maximum_x_position or self.rectangle.x < 0:
             self.movement = -1 * self.movement
             
         self.rectangle.move_ip(self.movement * dt, 0) 
@@ -62,6 +68,8 @@ class Game:
         # Window & frames
         self.screen_information = pygame.display.Info()
         self.screen = pygame.display.set_mode((self.screen_information.current_w, self.screen_information.current_h))   
+        self.maximum_x_position = self.screen_information.current_w
+        self.maximum_y_position = self.screen_information.current_h
         self.clock = pygame.time.Clock()
         self.running = True
         self.dt = 0
@@ -72,9 +80,9 @@ class Game:
         self.goal = Goal("yellow", self.screen_information.current_w * 0.5, self.screen_information.current_h * 0.9)
 
     def update(self):
-        self.player.motion(self.dt)        
+        self.player.motion(self.maximum_x_position, self.maximum_y_position, self.dt)        
         for obstacle in self.obstacles:
-            obstacle.motion(self.dt, self.screen_information)
+            obstacle.motion(self.maximum_x_position, self.maximum_y_position, self.dt)
         
     def run(self):
         # Event, frames, and window management
