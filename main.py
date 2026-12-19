@@ -54,6 +54,7 @@ class Obstacle(Rectangle):
 class Goal(Rectangle):
     pass
 
+
 class Game:
     def __init__(self, title, icon):
         # Game setup
