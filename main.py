@@ -16,34 +16,36 @@ def _resource_path(path):
 
 class Rectangle:
     def __init__(self, color, x_position, y_position):
-        # Entity defining
+        # Defining the entity
         self.rectangle = pygame.Rect(x_position, y_position, RECTANGLE_X_LENGTH, RECTANGLE_Y_LENGTH)
         self.movement = MOVEMENT
         self.color = color
 
-    def draw(self, screen):
-        # Entity drawing
+    def draw(self, screen, area):
+        # Bounding the entity
+        self.rectangle.clamp_ip(area)
+
+        # Drawing the entity
         pygame.draw.rect(screen, self.color, self.rectangle)
 
 
-
 class Player(Rectangle):
-    def motion(self, maximum_x_position, maximum_y_position, dt):
+    def motion(self, dt):
         keys = pygame.key.get_pressed()
-                
-        if keys[pygame.K_w] and self.rectangle.top > 0:
+    
+        if keys[pygame.K_w]:
             self.rectangle.move_ip(0, -1 * self.movement * dt)
-        if keys[pygame.K_s] and self.rectangle.bottom < maximum_y_position:
+        if keys[pygame.K_s]:
             self.rectangle.move_ip(0, self.movement * dt)
-        if keys[pygame.K_a] and self.rectangle.left > 0:
+        if keys[pygame.K_a]:
             self.rectangle.move_ip(-1 * self.movement * dt, 0)
-        if keys[pygame.K_d] and self.rectangle.right < maximum_x_position:
+        if keys[pygame.K_d]:
             self.rectangle.move_ip(self.movement * dt, 0)
 
 
 class Obstacle(Rectangle):              
     def motion(self, maximum_x_position, maximum_y_position, dt):
-        if self.rectangle.right > maximum_x_position or self.rectangle.left < 0:
+        if self.rectangle.right >= maximum_x_position or self.rectangle.left <= 0:
             self.movement = -1 * self.movement
             
         self.rectangle.move_ip(self.movement * dt, 0) 
@@ -66,16 +68,17 @@ class Game:
         self.maximum_x_position = self.screen_information.current_w
         self.maximum_y_position = self.screen_information.current_h
         self.clock = pygame.time.Clock()
+        self.area = pygame.Rect(0, 0, self.maximum_x_position, self.maximum_y_position)
         self.running = True
         self.dt = 0
-    
+
         # Entities
         self.player = Player("blue", self.screen_information.current_w * 0.5, 0)
         self.obstacles = [Obstacle("red", self.screen_information.current_w * (index * 0.1) + self.screen_information.current_w * 0.4, self.screen_information.current_h * 0.5) for index in range(5)]
         self.goal = Goal("yellow", self.screen_information.current_w * 0.5, self.screen_information.current_h * 0.9)
 
     def update(self):
-        self.player.motion(self.maximum_x_position, self.maximum_y_position, self.dt)        
+        self.player.motion(self.dt)        
         for obstacle in self.obstacles:
             obstacle.motion(self.maximum_x_position, self.maximum_y_position, self.dt)
         
@@ -92,7 +95,7 @@ class Game:
             self.update()
 
             for entity in [self.player, self.goal, *self.obstacles]:
-                entity.draw(self.screen)
+                entity.draw(self.screen, self.area)
       
             pygame.display.flip()
             self.dt = self.clock.tick(FRAMES) / 1000
