@@ -26,16 +26,33 @@ class Rectangle:
 
 
 class Player(Rectangle):
-    pass
+    def motion(self, dt):
+        keys = pygame.key.get_pressed()
+                
+        if keys[pygame.K_w]:
+            self.rectangle.move_ip(0, -1 * PLAYER_MOVEMENT * dt)
+        if keys[pygame.K_s]:
+            self.rectangle.move_ip(0, PLAYER_MOVEMENT * dt)
+        if keys[pygame.K_a]:
+            self.rectangle.move_ip(-1 * PLAYER_MOVEMENT * dt, 0)
+        if keys[pygame.K_d]:
+            self.rectangle.move_ip(PLAYER_MOVEMENT * dt, 0)
 
 
 class Obstacle(Rectangle):
-    pass 
+    def __init__(self, color, x_position, y_position):
+        super().__init__(color, x_position, y_position)
+        self.movement = OBSTACLE_MOVEMENT
+
+    def motion(self, dt, screen):
+        if self.rectangle.x + RECTANGLE_X_LENGTH > screen.current_w or self.rectangle.x < 0:
+            self.movement = -1 * self.movement
+            
+        self.rectangle.move_ip(self.movement * dt, 0) 
 
 
 class Goal(Rectangle):
     pass
-
 
 class Game:
     def __init__(self, title, icon):
@@ -53,29 +70,14 @@ class Game:
     
         # Entities
         self.player = Player("blue", self.screen_information.current_w * 0.5, 0)
-        self.obstacles = [Obstacle("red", self.screen_information.current_w * (index * 0.1) + self.screen_information.current_w * 0.4, self.screen_information.current_h * 0.5) for index in range(3)]
+        self.obstacles = [Obstacle("red", self.screen_information.current_w * (index * 0.1) + self.screen_information.current_w * 0.4, self.screen_information.current_h * 0.5) for index in range(5)]
         self.goal = Goal("yellow", self.screen_information.current_w * 0.5, self.screen_information.current_h * 0.9)
 
     def update(self):
-        global OBSTACLE_MOVEMENT
-
-        keys = pygame.key.get_pressed()
-        
-        if keys[pygame.K_w]:
-            self.player.rectangle.move_ip(0, -1 * PLAYER_MOVEMENT * self.dt)
-        if keys[pygame.K_s]:
-            self.player.rectangle.move_ip(0, PLAYER_MOVEMENT * self.dt)
-        if keys[pygame.K_a]:
-            self.player.rectangle.move_ip(-1 * PLAYER_MOVEMENT * self.dt, 0)
-        if keys[pygame.K_d]:
-            self.player.rectangle.move_ip(PLAYER_MOVEMENT * self.dt, 0)
-
-        if self.obstacles[-1].rectangle.x + RECTANGLE_X_LENGTH > self.screen_information.current_w or self.obstacles[0].rectangle.x < 0:
-            OBSTACLE_MOVEMENT = -1 * OBSTACLE_MOVEMENT
-            
+        self.player.motion(self.dt)        
         for obstacle in self.obstacles:
-            obstacle.rectangle.move_ip(OBSTACLE_MOVEMENT * self.dt, 0)
-
+            obstacle.motion(self.dt, self.screen_information)
+        
     def run(self):
         # Event, frames, and window management
         while self.running:
