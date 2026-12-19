@@ -3,7 +3,7 @@ import sys
 import os
 
 FRAMES = 60
-PLAYER_MOVEMENT = OBSTACLE_MOVEMENT = 1000
+MOVEMENT = 1000
 RECTANGLE_X_LENGTH = RECTANGLE_Y_LENGTH = 100
 
 def _resource_path(path):
@@ -19,6 +19,7 @@ class Rectangle:
         # Entity defining
         self.rectangle = pygame.Rect(x_position, y_position, RECTANGLE_X_LENGTH, RECTANGLE_Y_LENGTH)
         self.color = color
+        self.movement = MOVEMENT
 
     def draw(self, screen):
         # Entity drawing
@@ -26,27 +27,20 @@ class Rectangle:
 
 
 class Player(Rectangle):
-    def __init__(self, color, x_position, y_position):
-        super().__init__(color, x_position, y_position)
-
     def motion(self, dt):
         keys = pygame.key.get_pressed()
                 
         if keys[pygame.K_w]:
-            self.rectangle.move_ip(0, -1 * PLAYER_MOVEMENT * dt)
+            self.rectangle.move_ip(0, -1 * self.movement * dt)
         if keys[pygame.K_s]:
-            self.rectangle.move_ip(0, PLAYER_MOVEMENT * dt)
+            self.rectangle.move_ip(0, self.movement * dt)
         if keys[pygame.K_a]:
-            self.rectangle.move_ip(-1 * PLAYER_MOVEMENT * dt, 0)
+            self.rectangle.move_ip(-1 * self.movement * dt, 0)
         if keys[pygame.K_d]:
-            self.rectangle.move_ip(PLAYER_MOVEMENT * dt, 0)
+            self.rectangle.move_ip(self.movement * dt, 0)
 
 
 class Obstacle(Rectangle):
-    def __init__(self, color, x_position, y_position):
-        super().__init__(color, x_position, y_position)
-        self.movement = OBSTACLE_MOVEMENT
-
     def motion(self, dt, screen):
         if self.rectangle.x + RECTANGLE_X_LENGTH > screen.current_w or self.rectangle.x < 0:
             self.movement = -1 * self.movement
