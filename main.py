@@ -27,7 +27,7 @@ class Rectangle:
 
 class Player(Rectangle):
     def __init__(self, color, x_position, y_position):
-        pass
+        super().__init__(color, x_position, y_position)
 
     def motion(self, dt):
         keys = pygame.key.get_pressed()
