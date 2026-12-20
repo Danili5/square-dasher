@@ -70,8 +70,6 @@ class Game:
         self.clock = pygame.time.Clock()
         self.area = pygame.Rect(0, 0, self.maximum_x_position, self.maximum_y_position)
         self.running = True
-        # self.start_position = {"x_position": self.screen_information.current_w * 0.5,
-        #                        "y_position": 0}
         self.start_position = (self.screen_information.current_w * 0.5, 0)
         self.dt = 0
 
