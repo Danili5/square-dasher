@@ -15,9 +15,9 @@ def _resource_path(path):
     return os.path.join(base_path, path)
 
 class Rectangle:
-    def __init__(self, color, x_position, y_position, area):
+    def __init__(self, color, x_position, y_position, area, rectangle_x_length = RECTANGLE_X_LENGTH, rectangle_y_length = RECTANGLE_Y_LENGTH):
         # Defining the entity
-        self.rectangle = pygame.Rect(x_position, y_position, RECTANGLE_X_LENGTH, RECTANGLE_Y_LENGTH)
+        self.rectangle = pygame.Rect(x_position, y_position, rectangle_x_length, rectangle_y_length)
         self.movement = MOVEMENT
         self.color = color
         self.area = area
@@ -74,14 +74,23 @@ class Game:
 
         # Entities
         self.player = Player(color = "blue", x_position = self.screen_information.current_w * 0.5, y_position = 0, area = self.area)
-        self.obstacles = [Obstacle("red", x_position = self.screen_information.current_w * (index * 0.1) + self.screen_information.current_w * 0.4, y_position = self.screen_information.current_h * 0.5, area = self.area) for index in range(5)]
+        self.obstacles = [Obstacle("red", x_position = self.screen_information.current_w * (index * 0.1) + self.screen_information.current_w * 0.4, y_position = self.screen_information.current_h * 0.5, area = self.area, rectangle_x_length = RECTANGLE_X_LENGTH * 3) for index in range(1)]
         self.goal = Goal(color = "yellow", x_position = self.screen_information.current_w * 0.5, y_position = self.screen_information.current_h * 0.9, area = self.area)
 
     def update(self, entities):
         for entity in entities:
-            entity.motion(dt = self.dt)
+            if entity != self.goal:
+                # Entity motion
+                entity.motion(dt = self.dt)
 
-            entity.rectangle.clamp_ip(self.area)
+                # Collision against the game border
+                entity.rectangle.clamp_ip(self.area)
+
+            # Collision of player with other entities
+            if entity != self.player:
+                if pygame.Rect.colliderect(self.player.rectangle, entity.rectangle):
+                    self.player.rectangle.x = self.screen_information.current_w * 0.5
+                    self.player.rectangle.y = 0
         
     def run(self):
         # Event, frames, and window management
@@ -94,7 +103,7 @@ class Game:
 
             self.screen.fill("white")
 
-            self.update([self.player, *self.obstacles])
+            self.update([self.player, self.goal, *self.obstacles])
 
             for entity in [self.player, self.goal, *self.obstacles]:
                 entity.draw(self.screen)
