@@ -15,22 +15,20 @@ def _resource_path(path):
     return os.path.join(base_path, path)
 
 class Rectangle:
-    def __init__(self, color, x_position, y_position):
+    def __init__(self, color, x_position, y_position, area):
         # Defining the entity
         self.rectangle = pygame.Rect(x_position, y_position, RECTANGLE_X_LENGTH, RECTANGLE_Y_LENGTH)
         self.movement = MOVEMENT
         self.color = color
+        self.area = area
 
-    def draw(self, screen, area):
-        # Bounding the entity
-        self.rectangle.clamp_ip(area)
-
+    def draw(self, screen):
         # Drawing the entity
         pygame.draw.rect(screen, self.color, self.rectangle)
 
 
 class Player(Rectangle):
-    def motion(self, dt):
+    def motion(self, *, dt):
         keys = pygame.key.get_pressed()
     
         if keys[pygame.K_w]:
@@ -44,15 +42,17 @@ class Player(Rectangle):
 
 
 class Obstacle(Rectangle):              
-    def motion(self, maximum_x_position, maximum_y_position, dt):
-        if self.rectangle.right >= maximum_x_position or self.rectangle.left <= 0:
+    def motion(self, *, dt):
+        if self.rectangle.right >= self.area.right or self.rectangle.left <= self.area.left:
             self.movement = -1 * self.movement
             
         self.rectangle.move_ip(self.movement * dt, 0) 
 
 
 class Goal(Rectangle):
-    pass
+    def __init__(self, color, x_position, y_position, area):
+        super().__init__(color, x_position, y_position, area)
+        self.rectangle.bottom = area.bottom
 
 
 class Game:
@@ -73,14 +73,15 @@ class Game:
         self.dt = 0
 
         # Entities
-        self.player = Player("blue", self.screen_information.current_w * 0.5, 0)
-        self.obstacles = [Obstacle("red", self.screen_information.current_w * (index * 0.1) + self.screen_information.current_w * 0.4, self.screen_information.current_h * 0.5) for index in range(5)]
-        self.goal = Goal("yellow", self.screen_information.current_w * 0.5, self.screen_information.current_h * 0.9)
+        self.player = Player(color = "blue", x_position = self.screen_information.current_w * 0.5, y_position = 0, area = self.area)
+        self.obstacles = [Obstacle("red", x_position = self.screen_information.current_w * (index * 0.1) + self.screen_information.current_w * 0.4, y_position = self.screen_information.current_h * 0.5, area = self.area) for index in range(5)]
+        self.goal = Goal(color = "yellow", x_position = self.screen_information.current_w * 0.5, y_position = self.screen_information.current_h * 0.9, area = self.area)
 
-    def update(self):
-        self.player.motion(self.dt)        
-        for obstacle in self.obstacles:
-            obstacle.motion(self.maximum_x_position, self.maximum_y_position, self.dt)
+    def update(self, entities):
+        for entity in entities:
+            entity.motion(dt = self.dt)
+
+            entity.rectangle.clamp_ip(self.area)
         
     def run(self):
         # Event, frames, and window management
@@ -89,13 +90,14 @@ class Game:
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
                         self.running = False
+                        break
 
             self.screen.fill("white")
 
-            self.update()
+            self.update([self.player, *self.obstacles])
 
             for entity in [self.player, self.goal, *self.obstacles]:
-                entity.draw(self.screen, self.area)
+                entity.draw(self.screen)
       
             pygame.display.flip()
             self.dt = self.clock.tick(FRAMES) / 1000
