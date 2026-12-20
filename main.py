@@ -103,7 +103,6 @@ class Game:
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
                         self.running = False
-                        break
 
             self.screen.fill("white")
 
