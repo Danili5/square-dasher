@@ -70,10 +70,13 @@ class Game:
         self.clock = pygame.time.Clock()
         self.area = pygame.Rect(0, 0, self.maximum_x_position, self.maximum_y_position)
         self.running = True
+        # self.start_position = {"x_position": self.screen_information.current_w * 0.5,
+        #                        "y_position": 0}
+        self.start_position = (self.screen_information.current_w * 0.5, 0)
         self.dt = 0
 
         # Entities
-        self.player = Player(color = "blue", x_position = self.screen_information.current_w * 0.5, y_position = 0, area = self.area)
+        self.player = Player(color = "blue", x_position = self.start_position[0], y_position = self.start_position[1], area = self.area)
         self.obstacles = [Obstacle("red", x_position = self.screen_information.current_w * (index * 0.1) + self.screen_information.current_w * 0.4, y_position = self.screen_information.current_h * 0.5, area = self.area, rectangle_x_length = RECTANGLE_X_LENGTH * 3) for index in range(1)]
         self.goal = Goal(color = "yellow", x_position = self.screen_information.current_w * 0.5, y_position = self.screen_information.current_h * 0.9, area = self.area)
 
@@ -87,11 +90,14 @@ class Game:
                 entity.rectangle.clamp_ip(self.area)
 
             # Collision of player with other entities
-            if entity != self.player:
-                if pygame.Rect.colliderect(self.player.rectangle, entity.rectangle):
-                    self.player.rectangle.x = self.screen_information.current_w * 0.5
-                    self.player.rectangle.y = 0
-        
+            if entity is not self.player:
+                if entity is not self.goal:
+                    if self.player.rectangle.colliderect(entity.rectangle):
+                        self.player.rectangle.topleft = self.start_position
+                else:
+                    if self.player.rectangle.colliderect(entity.rectangle):
+                        print("Victory!")
+
     def run(self):
         # Event, frames, and window management
         while self.running:
