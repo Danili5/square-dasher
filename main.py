@@ -1,4 +1,5 @@
 import pygame
+import math
 import sys
 import os
 
@@ -28,7 +29,7 @@ class Rectangle:
 
 
 class Player(Rectangle):
-    def motion(self, *, dt):
+    def motion(self, *, dt, degrees):
         keys = pygame.key.get_pressed()
     
         if keys[pygame.K_w]:
@@ -42,19 +43,18 @@ class Player(Rectangle):
 
 
 class Obstacle(Rectangle):              
-    def motion(self, *, dt):
-        if self.rectangle.right >= self.area.right or self.rectangle.left <= self.area.left:
+    def motion(self, *, dt, degrees):
+        if self.rectangle.top >= self.area.topright[1] or self.rectangle.bottom <= self.area.bottomleft[1]:
             self.movement = -1 * self.movement
-            
-        self.rectangle.move_ip(self.movement * dt, 0) 
+        
+        if self.rectangle.height == 100:
+            self.rectangle.move_ip(math.cos(math.radians(degrees)) * 1000 * dt, math.sin(math.radians(degrees)) * 1000 * dt) 
+        else:
+            self.rectangle.move_ip(0, self.movement * dt)
 
 
 class Goal(Rectangle):
     pass
-    # def __init__(self, color, x_position, y_position, area):
-    #     super().__init__(color, x_position, y_position, area)
-        # self.rectangle.bottom = area.bottom
-
 
 class Game:
     def __init__(self, title, icon):
@@ -73,22 +73,43 @@ class Game:
         self.start_position = (0, self.area.centery)
         self.running = True
         self.dt = 0
+        self.degrees = 0
 
         # Status
         self.hp = 3
         self.ammo = 10
         self.score = 0
+
+        self.obstacle_groups = dict()
+        self.obstacles = list()
         
         # Entities
+        # simplify and clean up to fix the bugs before completing the features
         self.player = Player(color = "blue", x_position = self.start_position[0], y_position = self.start_position[1], area = self.area)
-        self.obstacles = [Obstacle("red", x_position = self.area.topright[0], y_position = self.area.centery, area = self.area, rectangle_x_length = RECTANGLE_X_LENGTH * 3) for index in range(1)]
+        self.obstacles_1 = [Obstacle("red", x_position = self.area.topright[0], y_position = self.area.centery, area = self.area, rectangle_y_length = RECTANGLE_X_LENGTH * 2) for index in range(1)]
+        self.obstacles_2 = [Obstacle("red", x_position = self.area.topright[0], y_position = self.area.centery, area = self.area, rectangle_x_length = RECTANGLE_X_LENGTH) for index in range(1)]
+        self.obstacles_3 = [Obstacle("red", x_position = self.area.topright[0], y_position = self.area.centery, area = self.area, rectangle_y_length= RECTANGLE_Y_LENGTH * 3) for index in range(1)]
         self.goal = Goal(color = "yellow", x_position = self.area.topright[0] - RECTANGLE_X_LENGTH, y_position = self.area.centery, area = self.area)
+
+        for obstacle in self.obstacles_1:
+            self.obstacles.append(obstacle)
+
+        for obstacle in self.obstacles_2:
+            self.obstacles.append(obstacle)
+
+        for obstacle in self.obstacles_3:
+            self.obstacles.append(obstacle)
+        
+        self.obstacle_groups["group_1"] = self.obstacles_1
+        self.obstacle_groups["group_2"] = self.obstacles_2
+        self.obstacle_groups["group_3"] = self.obstacles_3
 
     def update(self, entities):
         for entity in entities:
             if entity != self.goal:
                 # Entity motion
-                entity.motion(dt = self.dt)
+                entity.motion(dt = self.dt, degrees = self.degrees)
+                self.degrees += 1
 
                 # Collision against the game border
                 entity.rectangle.clamp_ip(self.area)
@@ -100,19 +121,25 @@ class Game:
 
                     if entity is self.goal:
                         self.score += 1
-
-            print(self.score)
+                    else:
+                        self.hp -= 1
 
     def status(self):
         # refactor to avoid repitation
         self.screen.blit(pygame.image.load(_resource_path("assets/heart.png")), (self.area.topright[0] * 0.2, 0))
-        self.screen.blit(pygame.font.Font("freesansbold.ttf", 32).render(str(self.hp), True, "red"), (self.area.topright[0] * 0.3, 25))
+        self.screen.blit(pygame.font.Font("freesansbold.ttf", 32).render(str(self.hp) + "/3", True, "red"), (self.area.topright[0] * 0.3, 25))
         
         self.screen.blit(pygame.image.load(_resource_path("assets/star.png")), (self.area.centerx, 0))
-        self.screen.blit(pygame.font.Font("freesansbold.ttf", 32).render(str(self.score), True, "green"), (self.area.topright[0] * 0.6, 25))
+        self.screen.blit(pygame.font.Font("freesansbold.ttf", 32).render(str(self.score) + "/3", True, "green"), (self.area.topright[0] * 0.6, 25))
         
         self.screen.blit(pygame.image.load(_resource_path("assets/energy.png")), (self.area.topright[0] * 0.8, 0))
-        self.screen.blit(pygame.font.Font("freesansbold.ttf", 32).render(str(self.ammo), True, "blue"), (self.area.topright[0] * 0.9, 25))
+        self.screen.blit(pygame.font.Font("freesansbold.ttf", 32).render(str(self.ammo) + "/10", True, "blue"), (self.area.topright[0] * 0.9, 25))
+
+        if self.score >= 3:
+            print("You won!")
+
+        if self.hp <= 3:
+            print("Game over!")
 
     def run(self):
         # Event, frames, and window management
