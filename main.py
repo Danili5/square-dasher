@@ -87,17 +87,9 @@ class Game:
         # simplify and clean up to fix the bugs before completing the features
         self.player = Player(color = "blue", x_position = self.start_position[0], y_position = self.start_position[1], area = self.area)
         self.obstacles_1 = [Obstacle("red", x_position = self.area.topright[0], y_position = self.area.centery, area = self.area, rectangle_y_length = RECTANGLE_X_LENGTH * 2) for index in range(1)]
-        self.obstacles_2 = [Obstacle("red", x_position = self.area.topright[0], y_position = self.area.centery, area = self.area, rectangle_x_length = RECTANGLE_X_LENGTH) for index in range(1)]
-        self.obstacles_3 = [Obstacle("red", x_position = self.area.topright[0], y_position = self.area.centery, area = self.area, rectangle_y_length= RECTANGLE_Y_LENGTH * 3) for index in range(1)]
         self.goal = Goal(color = "yellow", x_position = self.area.topright[0] - RECTANGLE_X_LENGTH, y_position = self.area.centery, area = self.area)
 
         for obstacle in self.obstacles_1:
-            self.obstacles.append(obstacle)
-
-        for obstacle in self.obstacles_2:
-            self.obstacles.append(obstacle)
-
-        for obstacle in self.obstacles_3:
             self.obstacles.append(obstacle)
         
         self.obstacle_groups["group_1"] = self.obstacles_1
