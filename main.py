@@ -153,6 +153,7 @@ class Game:
             self.dt = self.clock.tick(FRAMES) / 1000
 
         pygame.quit()
+        
 
 
 if __name__ == "__main__":         
