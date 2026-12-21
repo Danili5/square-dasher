@@ -50,9 +50,10 @@ class Obstacle(Rectangle):
 
 
 class Goal(Rectangle):
-    def __init__(self, color, x_position, y_position, area):
-        super().__init__(color, x_position, y_position, area)
-        self.rectangle.bottom = area.bottom
+    pass
+    # def __init__(self, color, x_position, y_position, area):
+    #     super().__init__(color, x_position, y_position, area)
+        # self.rectangle.bottom = area.bottom
 
 
 class Game:
@@ -69,7 +70,7 @@ class Game:
         self.maximum_y_position = self.screen_information.current_h
         self.clock = pygame.time.Clock()
         self.area = pygame.Rect(0, 100, self.maximum_x_position, self.maximum_y_position - 100)
-        self.start_position = (self.screen_information.current_w * 0.5, 0)
+        self.start_position = (0, self.area.centery)
         self.running = True
         self.dt = 0
 
@@ -80,8 +81,8 @@ class Game:
         
         # Entities
         self.player = Player(color = "blue", x_position = self.start_position[0], y_position = self.start_position[1], area = self.area)
-        self.obstacles = [Obstacle("red", x_position = self.screen_information.current_w * (index * 0.1) + self.screen_information.current_w * 0.4, y_position = self.screen_information.current_h * 0.5, area = self.area, rectangle_x_length = RECTANGLE_X_LENGTH * 3) for index in range(1)]
-        self.goal = Goal(color = "yellow", x_position = self.screen_information.current_w * 0.5, y_position = self.screen_information.current_h * 0.9, area = self.area)
+        self.obstacles = [Obstacle("red", x_position = self.area.topright[0], y_position = self.area.centery, area = self.area, rectangle_x_length = RECTANGLE_X_LENGTH * 3) for index in range(1)]
+        self.goal = Goal(color = "yellow", x_position = self.area.topright[0] - RECTANGLE_X_LENGTH, y_position = self.area.centery, area = self.area)
 
     def update(self, entities):
         for entity in entities:
@@ -98,7 +99,9 @@ class Game:
                     self.player.rectangle.topleft = self.start_position
 
                     if entity is self.goal:
-                        self.stars += 1
+                        self.score += 1
+
+            print(self.score)
 
     def status(self):
         # refactor to avoid repitation
