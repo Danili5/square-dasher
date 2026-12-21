@@ -68,11 +68,16 @@ class Game:
         self.maximum_x_position = self.screen_information.current_w
         self.maximum_y_position = self.screen_information.current_h
         self.clock = pygame.time.Clock()
-        self.area = pygame.Rect(0, 0, self.maximum_x_position, self.maximum_y_position)
-        self.running = True
+        self.area = pygame.Rect(0, 100, self.maximum_x_position, self.maximum_y_position - 100)
         self.start_position = (self.screen_information.current_w * 0.5, 0)
+        self.running = True
         self.dt = 0
 
+        # Status
+        self.hp = 3
+        self.ammo = 10
+        self.score = 0
+        
         # Entities
         self.player = Player(color = "blue", x_position = self.start_position[0], y_position = self.start_position[1], area = self.area)
         self.obstacles = [Obstacle("red", x_position = self.screen_information.current_w * (index * 0.1) + self.screen_information.current_w * 0.4, y_position = self.screen_information.current_h * 0.5, area = self.area, rectangle_x_length = RECTANGLE_X_LENGTH * 3) for index in range(1)]
@@ -89,12 +94,22 @@ class Game:
 
             # Collision of player with other entities
             if entity is not self.player:
-                if entity is not self.goal:
-                    if self.player.rectangle.colliderect(entity.rectangle):
-                        self.player.rectangle.topleft = self.start_position
-                else:
-                    if self.player.rectangle.colliderect(entity.rectangle):
-                        print("Victory!")
+                if self.player.rectangle.colliderect(entity.rectangle):
+                    self.player.rectangle.topleft = self.start_position
+
+                    if entity is self.goal:
+                        self.stars += 1
+
+    def status(self):
+        # refactor to avoid repitation
+        self.screen.blit(pygame.image.load(_resource_path("assets/heart.png")), (self.area.topright[0] * 0.2, 0))
+        self.screen.blit(pygame.font.Font("freesansbold.ttf", 32).render(str(self.hp), True, "red"), (self.area.topright[0] * 0.3, 25))
+        
+        self.screen.blit(pygame.image.load(_resource_path("assets/star.png")), (self.area.centerx, 0))
+        self.screen.blit(pygame.font.Font("freesansbold.ttf", 32).render(str(self.score), True, "green"), (self.area.topright[0] * 0.6, 25))
+        
+        self.screen.blit(pygame.image.load(_resource_path("assets/energy.png")), (self.area.topright[0] * 0.8, 0))
+        self.screen.blit(pygame.font.Font("freesansbold.ttf", 32).render(str(self.ammo), True, "blue"), (self.area.topright[0] * 0.9, 25))
 
     def run(self):
         # Event, frames, and window management
@@ -110,6 +125,8 @@ class Game:
 
             for entity in [self.player, self.goal, *self.obstacles]:
                 entity.draw(self.screen)
+
+            self.status()
       
             pygame.display.flip()
             self.dt = self.clock.tick(FRAMES) / 1000
