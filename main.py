@@ -156,5 +156,6 @@ class Game:
         
 
 
+
 if __name__ == "__main__":         
     Game("Rectangle's Challenge", "assets/player.png").run()
