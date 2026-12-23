@@ -85,24 +85,8 @@ class Game:
 
     def status(self):
         pass
-        # refactor to avoid repitation
-        # self.screen.blit(), (self.area.topright[0] * 0.2, 0)
-        # self.screen.blit(pygame.font.Font("freesansbold.ttf", 32).render(str(self.hp) + "/3", True, "red"), (self.area.topright[0] * 0.3, 25))
-        
-        # self.screen.blit(pygame.image.load(_resource_path("assets/star.png")), (self.area.centerx, 0))
-        # self.screen.blit(pygame.font.Font("freesansbold.ttf", 32).render(str(self.score) + "/3", True, "green"), (self.area.topright[0] * 0.6, 25))
-        
-        # self.screen.blit(pygame.image.load(_resource_path("assets/energy.png")), (self.area.topright[0] * 0.8, 0))
-        # self.screen.blit(pygame.font.Font("freesansbold.ttf", 32).render(str(self.ammo) + "/10", True, "blue"), (self.area.topright[0] * 0.9, 25))
-
-        # if self.score >= 3:
-        #     print("You won!")
-
-        # if self.hp <= 0:
-        #     print("Game over!")
 
     def run(self):
-        # Event, frames, and window management
         while self.running:
             for event in pygame.event.get():
                 if event.type == pygame.KEYDOWN:
@@ -122,7 +106,6 @@ class Game:
             self.dt = self.clock.tick(FRAMES) / 1000
 
         pygame.quit()
-        
 
 
 if __name__ == "__main__":         
