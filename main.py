@@ -39,7 +39,7 @@ class Player(Rectangle):
             self.rectangle.move_ip(self.movement * dt, 0)
 
 
-class Obstacle(Rectangle):              #add
+class Obstacle(Rectangle):              
     def motion(self):
         if self.rectangle.top >= self.area.topright[1] or self.rectangle.bottom <= self.area.bottomleft[1]:
             self.movement = -1 * self.movement
