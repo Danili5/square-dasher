@@ -38,13 +38,6 @@ class Player(Rectangle):
         if keys[pygame.K_d]:
             self.rectangle.move_ip(self.movement * dt, 0)
 
-
-class Obstacle(Rectangle):          
-    def motion(self):
-        if self.rectangle.top >= self.area.topright[1] or self.rectangle.bottom <= self.area.bottomleft[1]:
-            self.movement = -1 * self.movement
-
-
 class Goal(Rectangle):
     pass
 
