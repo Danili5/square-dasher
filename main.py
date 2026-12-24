@@ -38,6 +38,7 @@ class Player(Rectangle):
         if keys[pygame.K_d]:
             self.rectangle.move_ip(self.movement * dt, 0)
 
+
 class Goal(Rectangle):
     pass
 
