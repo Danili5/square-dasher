@@ -1,4 +1,5 @@
 import pygame
+import math
 import sys
 import os
 
@@ -20,6 +21,7 @@ class Rectangle:
         self.movement = MOVEMENT
         self.color = color 
         self.area = area
+        self.degree = 0
 
     def draw(self, screen):
         pygame.draw.rect(screen, self.color, self.rectangle)
@@ -35,6 +37,13 @@ class Player(Rectangle):
             self.rectangle.move_ip(-1 * self.movement * dt, 0)
         if keys[pygame.K_d]:
             self.rectangle.move_ip(self.movement * dt, 0)
+
+class Obstacle(Rectangle):
+    def motion(self, dt, keys):
+        self.degree += 0.1
+
+        if self.color == "red":
+            self.rectangle.move_ip(math.cos(self.degree) * self.movement * dt, math.sin(self.degree) * self.movement * dt)
 
 
 class Goal(Rectangle):
@@ -65,6 +74,8 @@ class Game:
         self.player = Player(color = "blue", x_position = 0, y_position = self.area.centery, area = self.area)
         self.goal = Goal(color = "yellow", x_position = self.area.topright[0] - RECTANGLE_X_LENGTH, y_position = self.area.centery, area = self.area)
 
+        self.obstacle_group_one = [Obstacle(color = "red", x_position = self.area.centerx, y_position = self.area.centery, area = self.area)]
+
     def status(self, keys):
         self.screen.blit(self.heart_image, (self.area[2] * 0.1 - 50, 0))
         self.screen.blit(self.status_font.render(f"{self.health_value}/3", True, "red"), (self.area[2] * 0.1, 0))
@@ -80,7 +91,6 @@ class Game:
 
             if keys[pygame.K_e]:
                 self.score_value = 0
-                
 
     def end_game(self):
         self.screen.blit(self.conclusion_font.render("Victory!", True, "green"), (self.area.centerx - 200, self.area.centery - 150))
@@ -99,10 +109,10 @@ class Game:
 
             self.status(keys)
             if self.score_value < 3:
-                self.movement([self.player], keys)
+                self.movement([self.player, *self.obstacle_group_one], keys)
             self.collision([self.goal])
 
-            for entity in [self.player, self.goal]:
+            for entity in [self.player, *self.obstacle_group_one, self.goal]:
                 entity.draw(self.screen)
       
             pygame.display.flip()
@@ -118,7 +128,6 @@ class Game:
 
     def collision(self, entities):    
         for entity in entities:
-            
             if self.player.rectangle.colliderect(entity.rectangle):
                 if entity is self.goal:
                     self.score_value += 1
