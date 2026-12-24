@@ -26,7 +26,7 @@ class Rectangle:
 
 
 class Player(Rectangle):
-    def motion(self, *, dt):
+    def motion(self, dt):
         keys = pygame.key.get_pressed()
     
         if keys[pygame.K_w]:
@@ -67,22 +67,6 @@ class Game:
         self.player = Player(color = "blue", x_position = 0, y_position = self.area.centery, area = self.area)
         self.goal = Goal(color = "yellow", x_position = self.area.topright[0] - RECTANGLE_X_LENGTH, y_position = self.area.centery, area = self.area)
 
-       
-    def movement(self, entities):
-        for entity in entities:
-            if entity != self.goal:
-                entity.motion(dt = self.dt)
-
-                entity.rectangle.clamp_ip(self.area)
-
-            # Collision of player with other entities
-            if entity is not self.player:
-                if self.player.rectangle.colliderect(entity.rectangle):
-                    self.player.rectangle.topleft = (0, self.area.centery)
-
-                    # if entity is self.goal:
-                    self.score += 1
-
     def status(self):
         pass
 
@@ -95,7 +79,8 @@ class Game:
 
             self.screen.fill("white")
 
-            self.movement([self.player, self.goal])
+            self.movement([self.player])
+            self.collision([self.goal])
 
             for entity in [self.player, self.goal]:
                 entity.draw(self.screen)
@@ -106,7 +91,18 @@ class Game:
             self.dt = self.clock.tick(FRAMES) / 1000
 
         pygame.quit()
+    
+    def movement(self, entities):
+        for entity in entities:
+            entity.motion(self.dt)
+            
+            entity.rectangle.clamp_ip(self.area)
 
+    def collision(self, entities):    
+        for entity in entities:
+            if self.player.rectangle.colliderect(entity.rectangle):
+                self.player.rectangle.topleft = (0, self.area.centery)
+                
 
 if __name__ == "__main__":         
     Game("Rectangle's Challenge", "assets/player.png").run()
