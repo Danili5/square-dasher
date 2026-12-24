@@ -70,11 +70,10 @@ class Game:
         self.screen.blit(self.font.render(f"{self.health_value}/3", True, "red"), (self.area[2] * 0.1, 0))
         
         self.screen.blit(self.bullet_image, (self.area[2] * 0.2 - 50, 0))
-        self.screen.blit(self.font.render(f"{self.health_value}/3", True, "blue"), (self.area[2] * 0.2, 0))
+        self.screen.blit(self.font.render(f"{self.bullet_value}/10", True, "blue"), (self.area[2] * 0.2, 0))
 
         self.screen.blit(self.score_image, (self.area[2] * 0.3 - 50, 0)) 
-        self.screen.blit(self.font.render(f"{self.health_value}/3", True, "green"), (self.area[2] * 0.3, 0))
-       
+        self.screen.blit(self.font.render(f"{self.score_value}/3", True, "green"), (self.area[2] * 0.3, 0))
 
     def run(self):
         while self.running:
