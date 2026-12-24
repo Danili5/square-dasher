@@ -39,10 +39,10 @@ class Player(Rectangle):
             self.rectangle.move_ip(self.movement * dt, 0)
 
 
-# class Obstacle(Rectangle):              
-#     def motion(self, *, dt):
-#         if self.rectangle.top >= self.area.topright[1] or self.rectangle.bottom <= self.area.bottomleft[1]:
-#             self.movement = -1 * self.movement
+class Obstacle(Rectangle):              
+    def motion(self):
+        if self.rectangle.top >= self.area.topright[1] or self.rectangle.bottom <= self.area.bottomleft[1]:
+            self.movement = -1 * self.movement
 
 
 class Goal(Rectangle):
@@ -61,14 +61,26 @@ class Game:
         self.running = True
         self.dt = 0
         self.area = pygame.Rect(0, 100, self.screen_information.current_w, self.screen_information.current_h - 100)
-        self.health = 3
-        self.bullets = 10
-        self.score = 0
+        self.health_value = 3
+        self.bullet_value = 10
+        self.score_value = 0
+        self.heart_image = pygame.image.load(_resource_path("assets/heart.png"))
+        self.bullet_image = pygame.image.load(_resource_path("assets/bullet.png"))
+        self.score_image = pygame.image.load(_resource_path("assets/score.png"))
+        self.font = pygame.font.Font("freesansbold.ttf", 32)
         self.player = Player(color = "blue", x_position = 0, y_position = self.area.centery, area = self.area)
         self.goal = Goal(color = "yellow", x_position = self.area.topright[0] - RECTANGLE_X_LENGTH, y_position = self.area.centery, area = self.area)
 
     def status(self):
-        pass
+        self.screen.blit(self.heart_image, (self.area[2] * 0.1 - 50, 0))
+        self.screen.blit(self.font.render(f"{self.health_value}/3", True, "red"), (self.area[2] * 0.1, 0))
+        
+        self.screen.blit(self.bullet_image, (self.area[2] * 0.2 - 50, 0))
+        self.screen.blit(self.font.render(f"{self.health_value}/3", True, "blue"), (self.area[2] * 0.2, 0))
+
+        self.screen.blit(self.score_image, (self.area[2] * 0.3 - 50, 0)) 
+        self.screen.blit(self.font.render(f"{self.health_value}/3", True, "green"), (self.area[2] * 0.3, 0))
+       
 
     def run(self):
         while self.running:
@@ -79,13 +91,12 @@ class Game:
 
             self.screen.fill("white")
 
+            self.status()
             self.movement([self.player])
             self.collision([self.goal])
 
             for entity in [self.player, self.goal]:
                 entity.draw(self.screen)
-
-            self.status()
       
             pygame.display.flip()
             self.dt = self.clock.tick(FRAMES) / 1000
@@ -102,7 +113,6 @@ class Game:
         for entity in entities:
             if self.player.rectangle.colliderect(entity.rectangle):
                 self.player.rectangle.topleft = (0, self.area.centery)
-                
 
 if __name__ == "__main__":         
     Game("Rectangle's Challenge", "assets/player.png").run()
