@@ -18,7 +18,7 @@ class Rectangle:
     def __init__(self, color, x_position, y_position, area, rectangle_x_length = RECTANGLE_X_LENGTH, rectangle_y_length = RECTANGLE_Y_LENGTH):
         self.rectangle = pygame.Rect(x_position, y_position, rectangle_x_length, rectangle_y_length)
         self.movement = MOVEMENT
-        self.color = color
+        self.color = color 
         self.area = area
 
     def draw(self, screen):
@@ -26,9 +26,7 @@ class Rectangle:
 
 
 class Player(Rectangle):
-    def motion(self, dt):
-        keys = pygame.key.get_pressed()
-    
+    def motion(self, dt, keys):
         if keys[pygame.K_w]:
             self.rectangle.move_ip(0, -1 * self.movement * dt)
         if keys[pygame.K_s]:
@@ -61,19 +59,32 @@ class Game:
         self.heart_image = pygame.image.load(_resource_path("assets/heart.png"))
         self.bullet_image = pygame.image.load(_resource_path("assets/bullet.png"))
         self.score_image = pygame.image.load(_resource_path("assets/score.png"))
-        self.font = pygame.font.Font("freesansbold.ttf", 32)
+        self.status_font = pygame.font.Font("freesansbold.ttf", 32)
+        self.regular_font = pygame.font.Font("freesansbold.ttf", 50)
+        self.conclusion_font = pygame.font.Font("freesansbold.ttf", 100)
         self.player = Player(color = "blue", x_position = 0, y_position = self.area.centery, area = self.area)
         self.goal = Goal(color = "yellow", x_position = self.area.topright[0] - RECTANGLE_X_LENGTH, y_position = self.area.centery, area = self.area)
 
-    def status(self):
+    def status(self, keys):
         self.screen.blit(self.heart_image, (self.area[2] * 0.1 - 50, 0))
-        self.screen.blit(self.font.render(f"{self.health_value}/3", True, "red"), (self.area[2] * 0.1, 0))
+        self.screen.blit(self.status_font.render(f"{self.health_value}/3", True, "red"), (self.area[2] * 0.1, 0))
         
         self.screen.blit(self.bullet_image, (self.area[2] * 0.2 - 50, 0))
-        self.screen.blit(self.font.render(f"{self.bullet_value}/10", True, "blue"), (self.area[2] * 0.2, 0))
+        self.screen.blit(self.status_font.render(f"{self.bullet_value}/10", True, "blue"), (self.area[2] * 0.2, 0))
 
         self.screen.blit(self.score_image, (self.area[2] * 0.3 - 50, 0)) 
-        self.screen.blit(self.font.render(f"{self.score_value}/3", True, "green"), (self.area[2] * 0.3, 0))
+        self.screen.blit(self.status_font.render(f"{self.score_value}/3", True, "green"), (self.area[2] * 0.3, 0))
+
+        if self.score_value >= 3:
+            self.end_game()
+
+            if keys[pygame.K_e]:
+                self.score_value = 0
+                
+
+    def end_game(self):
+        self.screen.blit(self.conclusion_font.render("Victory!", True, "green"), (self.area.centerx - 200, self.area.centery - 150))
+        self.screen.blit(self.regular_font.render("Press E to play again", True, "blue"), (self.screen_information.current_w * 0.5 - 50, self.screen_information.current_h * 0.5 - 150))
 
     def run(self):
         while self.running:
@@ -82,10 +93,13 @@ class Game:
                     if event.key == pygame.K_ESCAPE:
                         self.running = False
 
+            keys = pygame.key.get_pressed()
+
             self.screen.fill("white")
 
-            self.status()
-            self.movement([self.player])
+            self.status(keys)
+            if self.score_value < 3:
+                self.movement([self.player], keys)
             self.collision([self.goal])
 
             for entity in [self.player, self.goal]:
@@ -96,15 +110,19 @@ class Game:
 
         pygame.quit()
     
-    def movement(self, entities):
+    def movement(self, entities, keys):
         for entity in entities:
-            entity.motion(self.dt)
+            entity.motion(self.dt, keys)
             
             entity.rectangle.clamp_ip(self.area)
 
     def collision(self, entities):    
         for entity in entities:
+            
             if self.player.rectangle.colliderect(entity.rectangle):
+                if entity is self.goal:
+                    self.score_value += 1
+
                 self.player.rectangle.topleft = (0, self.area.centery)
 
 if __name__ == "__main__":         
