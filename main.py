@@ -9,6 +9,7 @@ MOVEMENT = 1000
 RECTANGLE_X_LENGTH = RECTANGLE_Y_LENGTH = 100
 
 # add quit button
+# add audio
 
 def _resource_path(path):
     try:
