@@ -8,6 +8,8 @@ FRAMES = 60
 MOVEMENT = 1000
 RECTANGLE_X_LENGTH = RECTANGLE_Y_LENGTH = 100
 
+# add quit button
+
 def _resource_path(path):
     try:
         base_path = sys._MEIPASS
@@ -26,6 +28,7 @@ class Rectangle:
 
     def draw(self, screen):
         pygame.draw.rect(screen, self.color, self.rectangle)
+
 
 
 class Player(Rectangle):
