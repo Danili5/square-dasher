@@ -10,6 +10,7 @@ RECTANGLE_X_LENGTH = RECTANGLE_Y_LENGTH = 100
 
 # add quit button
 # add audio
+# configure obstacles
 
 def _resource_path(path):
     try:
