@@ -38,12 +38,17 @@ class Player(Rectangle):
         if keys[pygame.K_d]:
             self.rectangle.move_ip(self.movement * dt, 0)
 
+
 class Obstacle(Rectangle):
-    def motion(self, dt, keys):
+    def motion(self, dt, obstacle_group_one, obstacle_group_two, obstacle_group_three):
         self.degree += 0.1
 
-        if self.color == "red":
+        if self in obstacle_group_one:
             self.rectangle.move_ip(math.cos(self.degree) * self.movement * dt, math.sin(self.degree) * self.movement * dt)
+        elif self in obstacle_group_two:
+            self.rectangle.move_ip(0, math.sin(self.degree) * self.movement * dt)
+        elif self in obstacle_group_three:             
+            self.rectangle.move_ip(math.cos(self.degree) * self.movement * dt, 0)
 
 
 class Goal(Rectangle):
@@ -73,9 +78,15 @@ class Game:
         self.conclusion_font = pygame.font.Font("freesansbold.ttf", 100)
         self.player = Player(color = "blue", x_position = 0, y_position = self.area.centery, area = self.area)
         self.goal = Goal(color = "yellow", x_position = self.area.topright[0] - RECTANGLE_X_LENGTH, y_position = self.area.centery, area = self.area)
+        self.obstacles = []
+        self.obstacles_one = [Obstacle(color = "red", x_position = self.area.centerx + (i * 100) , y_position = self.area.centery - (i * 100), area = self.area) for i in range(4)]
+        self.obstacles_two = [Obstacle(color = "red", x_position = self.area.centerx + (i * 100) , y_position = self.area.centery - (i * 100), area = self.area) for i in range(4)]
+        self.obstacles_three = [Obstacle(color = "red", x_position = self.area.centerx + (i * 100) , y_position = self.area.centery - (i * 100), area = self.area) for i in range(4)]
 
-        self.obstacle_group_one = [Obstacle(color = "red", x_position = self.area.centerx, y_position = self.area.centery, area = self.area)]
-
+        self.obstacles.extend(self.obstacles_one)
+        self.obstacles.extend(self.obstacles_two)
+        self.obstacles.extend(self.obstacles_three)
+        
     def status(self, keys):
         self.screen.blit(self.heart_image, (self.area[2] * 0.1 - 50, 0))
         self.screen.blit(self.status_font.render(f"{self.health_value}/3", True, "red"), (self.area[2] * 0.1, 0))
@@ -86,15 +97,21 @@ class Game:
         self.screen.blit(self.score_image, (self.area[2] * 0.3 - 50, 0)) 
         self.screen.blit(self.status_font.render(f"{self.score_value}/3", True, "green"), (self.area[2] * 0.3, 0))
 
-        if self.score_value >= 3:
+        if self.score_value >= 3 or self.health_value <= 0:
             self.end_game()
 
-            if keys[pygame.K_e]:
+            if keys[pygame.K_r]:
                 self.score_value = 0
+                self.health_value = 3
+                self.bullet_value = 10
 
     def end_game(self):
-        self.screen.blit(self.conclusion_font.render("Victory!", True, "green"), (self.area.centerx - 200, self.area.centery - 150))
-        self.screen.blit(self.regular_font.render("Press E to play again", True, "blue"), (self.screen_information.current_w * 0.5 - 50, self.screen_information.current_h * 0.5 - 150))
+        if self.health_value > 0:
+            self.screen.blit(self.conclusion_font.render("Victory!", True, "green"), (self.area.centerx - 200, self.area.centery - 150))
+        else:
+            self.screen.blit(self.conclusion_font.render("Game Over!", True, "red"), (self.area.centerx - 200, self.area.centery - 150))
+
+        self.screen.blit(self.regular_font.render("Press r to replay", True, "blue"), (self.screen_information.current_w * 0.5 - 50, self.screen_information.current_h * 0.5 - 150))
 
     def run(self):
         while self.running:
@@ -107,13 +124,15 @@ class Game:
 
             self.screen.fill("white")
 
-            self.status(keys)
-            if self.score_value < 3:
-                self.movement([self.player, *self.obstacle_group_one], keys)
-            self.collision([self.goal])
+            if self.score_value < 3 and self.health_value > 0:
+                self.movement([self.player, *self.obstacles], keys)
+            self.collision([self.goal, *self.obstacles])
 
-            for entity in [self.player, *self.obstacle_group_one, self.goal]:
+            for entity in [self.player, *self.obstacles, self.goal]:
                 entity.draw(self.screen)
+
+            self.status(keys)
+
       
             pygame.display.flip()
             self.dt = self.clock.tick(FRAMES) / 1000
@@ -122,7 +141,10 @@ class Game:
     
     def movement(self, entities, keys):
         for entity in entities:
-            entity.motion(self.dt, keys)
+            if entity is self.player:
+                entity.motion(self.dt, keys)
+            else:
+                entity.motion(self.dt, self.obstacles_one, self.obstacles_two, self.obstacles_three)
             
             entity.rectangle.clamp_ip(self.area)
 
@@ -131,6 +153,8 @@ class Game:
             if self.player.rectangle.colliderect(entity.rectangle):
                 if entity is self.goal:
                     self.score_value += 1
+                else:
+                    self.health_value -= 1
 
                 self.player.rectangle.topleft = (0, self.area.centery)
 
