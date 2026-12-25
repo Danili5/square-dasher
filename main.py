@@ -13,6 +13,7 @@ RECTANGLE_X_LENGTH = RECTANGLE_Y_LENGTH = 100
 # configure obstacles
 # configure bullet
 # refactor
+# check the rest
 
 def _resource_path(path):
     try:
