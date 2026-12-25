@@ -12,6 +12,7 @@ RECTANGLE_X_LENGTH = RECTANGLE_Y_LENGTH = 100
 # add audio
 # configure obstacles
 # configure bullet
+# refactor
 
 def _resource_path(path):
     try:
