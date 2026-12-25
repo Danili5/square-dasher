@@ -21,7 +21,7 @@ class Rectangle:
         self.rectangle = pygame.Rect(x_position, y_position, rectangle_x_length, rectangle_y_length)
         self.movement = MOVEMENT
         self.color = color 
-        self.area = area
+        self.area = area 
         self.degree = 0
 
     def draw(self, screen):
