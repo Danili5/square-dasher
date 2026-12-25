@@ -54,6 +54,11 @@ class Goal(Rectangle):
     pass
 
 
+class Bullet(Rectangle):
+    def motion(self, dt):
+        self.rectangle.move_ip(self.movement * dt * 10, 0)
+
+
 class Game:
     def __init__(self, title, icon):
         pygame.init()
@@ -80,6 +85,7 @@ class Game:
         self.player = Player(color = "blue", x_position = 0, y_position = self.area.centery, area = self.area)
         self.goal = Goal(color = "yellow", x_position = self.area.topright[0] - RECTANGLE_X_LENGTH, y_position = self.area.centery, area = self.area)
         self.obstacles = [Obstacle(color = "red", x_position = (i * 200) + self.area.left + self.area.centerx, y_position = (i * 200) + 100, area = self.area) for i in range(self.obstacle_number)]
+        self.bullets = []
         
     def status(self, keys):
         self.screen.blit(self.heart_image, (self.area[2] * 0.1 - 50, 0))
@@ -120,11 +126,13 @@ class Game:
             self.screen.fill("white")
 
             if self.score_value < 3 and self.health_value > 0:
-                self.movement([self.player, *self.obstacles], keys)
+                self.movement([self.player, *self.obstacles, *self.bullets], keys)
             self.collision([self.goal, *self.obstacles])
 
-            for entity in [self.player, *self.obstacles, self.goal]:
+            for entity in [self.player, *self.obstacles, *self.bullets, self.goal]:
                 entity.draw(self.screen)
+
+            self.fire(keys)
 
             self.status(keys)
       
@@ -139,9 +147,21 @@ class Game:
                 entity.motion(self.dt, keys)
 
                 entity.rectangle.clamp_ip(self.area)
-            else:
+            elif entity in self.obstacles:
                 entity.motion(self.dt, self.obstacles, self.randomizer)
-            
+            else:
+                entity.motion(self.dt)
+
+    def fire(self, keys):
+        if len(self.bullets) != 0 and self.bullets[0].rectangle.x >= self.area.right:
+            self.bullets = []
+        
+
+        if keys[pygame.K_r]:
+            if len(self.bullets) == 0 and self.bullet_value > 0:
+                self.fire_status = True
+                self.bullets.append(Bullet("blue", self.player.rectangle.x + 100, self.player.rectangle.y + ((100 / 2) - (20 / 2)), self.area, 50, 20))
+                self.bullet_value -= 1
 
     def collision(self, entities):    
         for entity in entities:
@@ -152,6 +172,12 @@ class Game:
                     self.health_value -= 1
 
                 self.player.rectangle.topleft = (0, self.area.centery)
+
+            if len(self.bullets) != 0:
+                if self.bullets[0].rectangle.colliderect(entity.rectangle):
+                    if entity is not self.goal:
+                        entity.rectangle.x = 10000
+                        self.bullets[0].rectangle.x = self.area.right
 
 if __name__ == "__main__":         
     Game("Rectangle's Challenge", "assets/player.png").run()
