@@ -198,7 +198,7 @@ class Game:
                         entity.rectangle.x = 10000
                         self.bullets[0].rectangle.x = self.area.right
                         if entity.color == "green":
-                            self.bullet_value += 8
+                            self.bullet_value += 5
 
 if __name__ == "__main__":         
     Game("Rectangle's Challenge", "assets/player.png").run()
