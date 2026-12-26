@@ -84,7 +84,7 @@ class Game:
         self.fire_sound = pygame.mixer.Sound(_resource_path("assets/laser.wav"))
         self.explosion_sound = pygame.mixer.Sound(_resource_path("assets/explosion.wav"))
         pygame.mixer.music.load(_resource_path("assets/background.wav"))
-        pygame.mixer.music.play()
+        pygame.mixer.music.play(-1)
         
     def status(self, keys):
         self.screen.blit(self.heart_image, (self.area[2] * 0.1 - 50, 0))
@@ -109,7 +109,10 @@ class Game:
     def obstacle_generator(self):
        for i in range(random.randint(5, 6)):
         for j in range(random.randint(5, 6)):
-            self.obstacles.append(Obstacle(color = "red", x_position = self.area.centerx + i * 125, y_position = 200 + j * 125, area = self.area))
+            if i == random.randint(0,3) and j == random.randint(0,3):
+                self.obstacles.append(Obstacle(color = "green", x_position = self.area.centerx + i * 125, y_position = 200 + j * 125, area = self.area))
+            else:
+                self.obstacles.append(Obstacle(color = "red", x_position = self.area.centerx + i * 125, y_position = 200 + j * 125, area = self.area))
 
     def end_game(self):
         if self.health_value > 0:
@@ -194,6 +197,8 @@ class Game:
                         self.explosion_sound.play()
                         entity.rectangle.x = 10000
                         self.bullets[0].rectangle.x = self.area.right
+                        if entity.color == "green":
+                            self.bullet_value += 8
 
 if __name__ == "__main__":         
     Game("Rectangle's Challenge", "assets/player.png").run()
