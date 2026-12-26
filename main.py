@@ -8,13 +8,6 @@ FRAMES = 60
 MOVEMENT = 1000
 RECTANGLE_X_LENGTH = RECTANGLE_Y_LENGTH = 100
 
-# add quit button
-# add audio
-# configure obstacles
-# configure bullet
-# refactor
-# check the rest
-
 def _resource_path(path):
     try:
         base_path = sys._MEIPASS
@@ -35,7 +28,6 @@ class Rectangle:
         pygame.draw.rect(screen, self.color, self.rectangle)
 
 
-
 class Player(Rectangle):
     def motion(self, dt, keys):
         if keys[pygame.K_w]:
@@ -49,15 +41,10 @@ class Player(Rectangle):
 
 
 class Obstacle(Rectangle):
-    def motion(self, dt, obstacles, randomizer):
-        self.degree += 10 * randomizer
+    def motion(self, dt, degree):
+        self.rectangle.move_ip(0, math.sin(math.radians(degree)) * (self.movement - 500) * dt)
 
-        if self.degree > 360:
-            self.degree = 0
 
-        self.rectangle.move_ip(math.cos(math.radians(self.degree)) * self.movement * dt, math.sin(math.radians(self.degree)) * self.movement * dt)
-    
-                    
 class Goal(Rectangle):
     pass
 
@@ -88,12 +75,16 @@ class Game:
         self.status_font = pygame.font.Font("freesansbold.ttf", 32)
         self.regular_font = pygame.font.Font("freesansbold.ttf", 50)
         self.conclusion_font = pygame.font.Font("freesansbold.ttf", 100)
-        self.randomizer = 1
-        self.obstacle_number = random.randint(3, 9)
         self.player = Player(color = "blue", x_position = 0, y_position = self.area.centery, area = self.area)
         self.goal = Goal(color = "yellow", x_position = self.area.topright[0] - RECTANGLE_X_LENGTH, y_position = self.area.centery, area = self.area)
-        self.obstacles = [Obstacle(color = "red", x_position = (i * 200) + self.area.left + self.area.centerx, y_position = (i * 200) + 100, area = self.area) for i in range(self.obstacle_number)]
+        self.obstacles = []
         self.bullets = []
+        self.degree = 0
+        self.first_run = 1
+        self.fire_sound = pygame.mixer.Sound(_resource_path("assets/laser.wav"))
+        self.explosion_sound = pygame.mixer.Sound(_resource_path("assets/explosion.wav"))
+        pygame.mixer.music.load(_resource_path("assets/background.wav"))
+        pygame.mixer.music.play()
         
     def status(self, keys):
         self.screen.blit(self.heart_image, (self.area[2] * 0.1 - 50, 0))
@@ -112,7 +103,13 @@ class Game:
                 self.score_value = 0
                 self.health_value = 3
                 self.bullet_value = 10
-                self.randomizer = random.randint(1, 3)
+                self.obstacles = []
+                self.obstacle_generator()
+
+    def obstacle_generator(self):
+       for i in range(random.randint(5, 6)):
+        for j in range(random.randint(5, 6)):
+            self.obstacles.append(Obstacle(color = "red", x_position = self.area.centerx + i * 125, y_position = 200 + j * 125, area = self.area))
 
     def end_game(self):
         if self.health_value > 0:
@@ -133,15 +130,19 @@ class Game:
 
             self.screen.fill("white")
 
+            if self.first_run == 1:
+                self.obstacle_generator()
+                self.first_run = 0
+
             if self.score_value < 3 and self.health_value > 0:
                 self.movement([self.player, *self.obstacles, *self.bullets], keys)
+
             self.collision([self.goal, *self.obstacles])
 
             for entity in [self.player, *self.obstacles, *self.bullets, self.goal]:
                 entity.draw(self.screen)
 
             self.fire(keys)
-
             self.status(keys)
       
             pygame.display.flip()
@@ -150,23 +151,29 @@ class Game:
         pygame.quit()
     
     def movement(self, entities, keys):
+        self.degree += 10
+    
+        if self.degree > 360:
+            self.degree = 0
+
         for entity in entities:
             if entity is self.player:
                 entity.motion(self.dt, keys)
 
                 entity.rectangle.clamp_ip(self.area)
-            elif entity in self.obstacles:
-                entity.motion(self.dt, self.obstacles, self.randomizer)
             else:
-                entity.motion(self.dt)
+                if entity in self.obstacles:
+                    entity.motion(self.dt, self.degree)
+                else:
+                    entity.motion(self.dt)
 
     def fire(self, keys):
         if len(self.bullets) != 0 and self.bullets[0].rectangle.x >= self.area.right:
             self.bullets = []
         
-
-        if keys[pygame.K_r]:
+        if keys[pygame.K_e]:
             if len(self.bullets) == 0 and self.bullet_value > 0:
+                self.fire_sound.play()
                 self.fire_status = True
                 self.bullets.append(Bullet("blue", self.player.rectangle.x + 100, self.player.rectangle.y + ((100 / 2) - (20 / 2)), self.area, 50, 20))
                 self.bullet_value -= 1
@@ -184,6 +191,7 @@ class Game:
             if len(self.bullets) != 0:
                 if self.bullets[0].rectangle.colliderect(entity.rectangle):
                     if entity is not self.goal:
+                        self.explosion_sound.play()
                         entity.rectangle.x = 10000
                         self.bullets[0].rectangle.x = self.area.right
 
